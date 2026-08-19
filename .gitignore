@@ -1,0 +1,6 @@
+node_modules/
+colors.db
+.DS_Store
+build/
+*.xcuserstate
+xcuserdata/

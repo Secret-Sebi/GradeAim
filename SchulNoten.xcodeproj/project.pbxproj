@@ -1,0 +1,730 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		06B1000C57314BEB936496ED /* SchulNotenTests/GradeCalculatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC86E5F82D15455EA8FB3925 /* SchulNotenTests/GradeCalculatorTests.swift */; };
+		06B77B9BD29F44CE99ABA630 /* SchulNoten/Views/Grades/AddGradeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A5350B7EB3A45F790B2EF08 /* SchulNoten/Views/Grades/AddGradeView.swift */; };
+		0E257E0EDFD847E39DAC8796 /* SchulNoten/Services/GradeCalculator.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4387EDFE0E245148CC6A219 /* SchulNoten/Services/GradeCalculator.swift */; };
+		1038746219BC4A05A5338FC5 /* SchulNoten/Views/Grades/AddSubjectView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 661DC40862C842B19D5F59C6 /* SchulNoten/Views/Grades/AddSubjectView.swift */; };
+		12BF3AF3DC5F43E5807AA63B /* SchulNoten/Models/Timetable.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7E758F74B2E488D9B716244 /* SchulNoten/Models/Timetable.swift */; };
+		16CA7A55219046D9AC39FD9F /* SchulNoten/Views/Calendar/CompactAddEventOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = F097AFEBA91D4722BFD334DF /* SchulNoten/Views/Calendar/CompactAddEventOverlay.swift */; };
+		1D4FBECC06B84423BC949B41 /* SchulNoten/Views/Grades/GradesListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA88D7F2AD4B4214867AA6BE /* SchulNoten/Views/Grades/GradesListView.swift */; };
+		226835F2EF0F4767B54317D9 /* SchulNoten/Models/Halbjahr.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93265672C41641F89D937140 /* SchulNoten/Models/Halbjahr.swift */; };
+		2BBDBA4971F54C2A9231CB2F /* SchulNoten/Models/ScanResults.swift in Sources */ = {isa = PBXBuildFile; fileRef = 717FC2F427474F1E805842BD /* SchulNoten/Models/ScanResults.swift */; };
+		2BF312AEB2F34BC0A0A15DDF /* SchulNoten/Theme/AppTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 985D13E3762847D1AA00A377 /* SchulNoten/Theme/AppTheme.swift */; };
+		30C29610C847438B99DABED4 /* SchulNoten/Views/Timetable/TimetableView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2E13988E1DEE452AA54ED9C6 /* SchulNoten/Views/Timetable/TimetableView.swift */; };
+		3B5D55A6A00B45058AEFECA5 /* SchulNoten/Models/Absence.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8CA5FDD76B34C9AA9DF75C8 /* SchulNoten/Models/Absence.swift */; };
+		48FBE12A8B444F47B4B0703A /* SchulNoten/Views/Profile/ProfileView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5C396BC48044629A7424DDD /* SchulNoten/Views/Profile/ProfileView.swift */; };
+		49B9BD804DBF4244B23EB4D3 /* SchulNoten/Models/GradeType.swift in Sources */ = {isa = PBXBuildFile; fileRef = 120531AB35824C00B2863E11 /* SchulNoten/Models/GradeType.swift */; };
+		5069F07F0959405CA0224AF8 /* SchulNoten/Views/Grades/SubjectDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6BC80D31D5DF4C84AFF10DBF /* SchulNoten/Views/Grades/SubjectDetailView.swift */; };
+		5233B2B04A874654911C37C4 /* SchulNoten/Views/Calendar/AddAbsenceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FDF8396C5CBD47239BA4FC8D /* SchulNoten/Views/Calendar/AddAbsenceView.swift */; };
+		5503E40A3935480AB5B6D42D /* SchulNoten/Models/Subject.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3DDE7A6923DA45768A6B5CD3 /* SchulNoten/Models/Subject.swift */; };
+		574EDD21E1B24D54B557BE65 /* SchulNoten/App/AppState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4627892FC9724FE392BEB22B /* SchulNoten/App/AppState.swift */; };
+		5E9CD7D9B2DF4A409CB33EC3 /* SchulNoten/Services/HolidayService.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8579309FC0D4E3B8386D982 /* SchulNoten/Services/HolidayService.swift */; };
+		6277CB8ACA114557A8A1DE11 /* SchulNoten/Views/Main/MainTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CDE638E128344ABB8BC04C91 /* SchulNoten/Views/Main/MainTabView.swift */; };
+		6437737B3B0247FE912B1084 /* SchulNoten/Models/Bundesland.swift in Sources */ = {isa = PBXBuildFile; fileRef = 251225946EA6467BB1065E60 /* SchulNoten/Models/Bundesland.swift */; };
+		64F748EC6ADB41F3AB653680 /* SchulNoten/Views/Calendar/SchoolCalendarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EBC8CEA7979548F4AFE54E20 /* SchulNoten/Views/Calendar/SchoolCalendarView.swift */; };
+		69B66299B1264DFB9E7C0656 /* SchulNoten/Views/Grades/ReportCardScanView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BAD30AB096204740ABC3B96D /* SchulNoten/Views/Grades/ReportCardScanView.swift */; };
+		71E4ED5B9DF14769820D895C /* SchulNoten/Theme/DesignSystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 414B39B8CF354DE69EC741CD /* SchulNoten/Theme/DesignSystem.swift */; };
+		74981AA0E82A4F688936DD6E /* SchulNoten/Views/Components/SharedComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1589FAE8DED4D64A934089F /* SchulNoten/Views/Components/SharedComponents.swift */; };
+		7FC0091D52924535AAA4ABA4 /* SchulNoten/Services/DocumentScanService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 988997CA25F64CD29EFE71AF /* SchulNoten/Services/DocumentScanService.swift */; };
+		81679E5A046A4C64A6210516 /* SchulNoten/Views/Home/HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C8CB11916EAA485DAC1B25E2 /* SchulNoten/Views/Home/HomeView.swift */; };
+		8351463FA29F49659272BBBD /* SchulNoten/Services/SmartNotificationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 925BF798D8F54E00B865417B /* SchulNoten/Services/SmartNotificationService.swift */; };
+		8B6127550D9F4FD689DAA4E2 /* SchulNotenWidgets/SchulNotenWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE652D39CBA348E490097700 /* SchulNotenWidgets/SchulNotenWidgets.swift */; };
+		8CD3CFE052F341C684A34547 /* SchulNoten/Views/Calendar/CustomWeekCalendarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E2E800E4AE847B08F21834B /* SchulNoten/Views/Calendar/CustomWeekCalendarView.swift */; };
+		91160F2757AC42B892BDB937 /* SchulNoten/Views/Calendar/CustomMonthCalendarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4150953C4CF04296AEB467A4 /* SchulNoten/Views/Calendar/CustomMonthCalendarView.swift */; };
+		95B85EEF87C240A2970F3215 /* SchulNoten/Services/AttestStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 900D3D23D3824D89BEC2FCA3 /* SchulNoten/Services/AttestStorage.swift */; };
+		9BD699DE67634778BD43C718 /* SchulNoten/Services/DataStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96EDAE7710894BCCB87A90B4 /* SchulNoten/Services/DataStore.swift */; };
+		9D7C8B056E1B4F83A57F4CFC /* SchulNoten/Services/TimetableLogic.swift in Sources */ = {isa = PBXBuildFile; fileRef = C328365FFF4E4E49848A0876 /* SchulNoten/Services/TimetableLogic.swift */; };
+		9D998CD74B024634920219F2 /* SchulNoten/Models/NotificationSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0148FBB9305C4CF7AC802D1A /* SchulNoten/Models/NotificationSettings.swift */; };
+		9F836C25C48B4CC48A03B02C /* SchulNoten/Models/AppData.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAAFBC1374444A9590FA8CEC /* SchulNoten/Models/AppData.swift */; };
+		A50B75B16C2E4D41BAABC1DC /* SchulNoten/Services/GoalValidationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7643998D26C4DFEB33AFDB5 /* SchulNoten/Services/GoalValidationService.swift */; };
+		A9A31749327A4B25AFA68DE5 /* SchulNoten/Services/NotificationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = EAECCB2B3EA54CCDB8F0782E /* SchulNoten/Services/NotificationService.swift */; };
+		AE116B1F650147CE884D6EE3 /* SchulNoten/App/RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC596F17F51B4361A1B9A367 /* SchulNoten/App/RootView.swift */; };
+		B446443AD0454B5AB318E1DE /* SchulNoten/SchulNotenApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 201969C1802E4C39A9114B22 /* SchulNoten/SchulNotenApp.swift */; };
+		C11169367BF64F5FA35EC326 /* SchulNotenWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 41EA174E3AA44B60B29704DA /* SchulNotenWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		CA1ED4C2DEBC47AB84C28360 /* SchulNoten/Models/CalendarEvent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D80E5ADD1F441C083A83FB3 /* SchulNoten/Models/CalendarEvent.swift */; };
+		D5F49DF6D0654FA190DA209E /* SchulNoten/Views/Components/ShakeEffect.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1396D628CFF843E4B116A75F /* SchulNoten/Views/Components/ShakeEffect.swift */; };
+		DC2FD83E3A884BDF8D8E73C2 /* SchulNoten/Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 0B92A107A0B84583B7264D98 /* SchulNoten/Assets.xcassets */; };
+		E4342393573E4843A413B1D9 /* SchulNoten/Views/Onboarding/OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD26B4FB35284C05B83E5D98 /* SchulNoten/Views/Onboarding/OnboardingView.swift */; };
+		EDE934589D59482C9C0633F7 /* SchulNoten/Models/UserProfile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84E516B84DD94DE2BF1E7292 /* SchulNoten/Models/UserProfile.swift */; };
+		F5CA0BD03ED642239C21FCA5 /* SchulNoten/Views/Calendar/ExamPlanScanView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5B32BA2BF7114560B5ABBE27 /* SchulNoten/Views/Calendar/ExamPlanScanView.swift */; };
+		F952067A482E444E8EEC775C /* SchulNoten/Services/WidgetDataStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 256399452DF2447AA277C329 /* SchulNoten/Services/WidgetDataStore.swift */; };
+		FD0135633A4045ECBEFFF0F4 /* SchulNoten/Models/Grade.swift in Sources */ = {isa = PBXBuildFile; fileRef = F60E7D0A37DE4249BB405D60 /* SchulNoten/Models/Grade.swift */; };
+		FEDB1114ED0E46F59CB67998 /* SchulNoten/Views/Forecast/ForecastView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E609DAF670C4583B3BF92B9 /* SchulNoten/Views/Forecast/ForecastView.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		25BCFB7F7C90431DA288C183 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = E9BB3EE87BEF4A91B5914591 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = D077C780DE5844029EE5F65E;
+			remoteInfo = SchulNoten;
+		};
+		AE0545A0279C49D0AA116B56 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = E9BB3EE87BEF4A91B5914591 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 39D0BF9B1A5C4ABEA5E15560;
+			remoteInfo = SchulNotenWidgets;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		A1EMBED0000000000000001 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				C11169367BF64F5FA35EC326 /* SchulNotenWidgets.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		0148FBB9305C4CF7AC802D1A /* SchulNoten/Models/NotificationSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SchulNoten/Models/NotificationSettings.swift; sourceTree = SOURCE_ROOT; };
+		0B92A107A0B84583B7264D98 /* SchulNoten/Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = SchulNoten/Assets.xcassets; sourceTree = SOURCE_ROOT; };
+		120531AB35824C00B2863E11 /* SchulNoten/Models/GradeType.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SchulNoten/Models/GradeType.swift; sourceTree = SOURCE_ROOT; };
+		1396D628CFF843E4B116A75F /* SchulNoten/Views/Components/ShakeEffect.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SchulNoten/Views/Components/ShakeEffect.swift; sourceTree = SOURCE_ROOT; };
+		1A5350B7EB3A45F790B2EF08 /* SchulNoten/Views/Grades/AddGradeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SchulNoten/Views/Grades/AddGradeView.swift; sourceTree = SOURCE_ROOT; };
+		1ADCE94626154223979A398F /* SchulNotenTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = SchulNotenTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		201969C1802E4C39A9114B22 /* SchulNoten/SchulNotenApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SchulNoten/SchulNotenApp.swift; sourceTree = SOURCE_ROOT; };
+		251225946EA6467BB1065E60 /* SchulNoten/Models/Bundesland.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SchulNoten/Models/Bundesland.swift; sourceTree = SOURCE_ROOT; };
+		256399452DF2447AA277C329 /* SchulNoten/Services/WidgetDataStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SchulNoten/Services/WidgetDataStore.swift; sourceTree = SOURCE_ROOT; };
+		2E13988E1DEE452AA54ED9C6 /* SchulNoten/Views/Timetable/TimetableView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SchulNoten/Views/Timetable/TimetableView.swift; sourceTree = SOURCE_ROOT; };
+		3DDE7A6923DA45768A6B5CD3 /* SchulNoten/Models/Subject.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SchulNoten/Models/Subject.swift; sourceTree = SOURCE_ROOT; };
+		414B39B8CF354DE69EC741CD /* SchulNoten/Theme/DesignSystem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SchulNoten/Theme/DesignSystem.swift; sourceTree = SOURCE_ROOT; };
+		4150953C4CF04296AEB467A4 /* SchulNoten/Views/Calendar/CustomMonthCalendarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SchulNoten/Views/Calendar/CustomMonthCalendarView.swift; sourceTree = SOURCE_ROOT; };
+		41EA174E3AA44B60B29704DA /* SchulNotenWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = SchulNotenWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		4627892FC9724FE392BEB22B /* SchulNoten/App/AppState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SchulNoten/App/AppState.swift; sourceTree = SOURCE_ROOT; };
+		4E609DAF670C4583B3BF92B9 /* SchulNoten/Views/Forecast/ForecastView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SchulNoten/Views/Forecast/ForecastView.swift; sourceTree = SOURCE_ROOT; };
+		5B32BA2BF7114560B5ABBE27 /* SchulNoten/Views/Calendar/ExamPlanScanView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SchulNoten/Views/Calendar/ExamPlanScanView.swift; sourceTree = SOURCE_ROOT; };
+		5D80E5ADD1F441C083A83FB3 /* SchulNoten/Models/CalendarEvent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SchulNoten/Models/CalendarEvent.swift; sourceTree = SOURCE_ROOT; };
+		661DC40862C842B19D5F59C6 /* SchulNoten/Views/Grades/AddSubjectView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SchulNoten/Views/Grades/AddSubjectView.swift; sourceTree = SOURCE_ROOT; };
+		6BC80D31D5DF4C84AFF10DBF /* SchulNoten/Views/Grades/SubjectDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SchulNoten/Views/Grades/SubjectDetailView.swift; sourceTree = SOURCE_ROOT; };
+		717FC2F427474F1E805842BD /* SchulNoten/Models/ScanResults.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SchulNoten/Models/ScanResults.swift; sourceTree = SOURCE_ROOT; };
+		7E2E800E4AE847B08F21834B /* SchulNoten/Views/Calendar/CustomWeekCalendarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SchulNoten/Views/Calendar/CustomWeekCalendarView.swift; sourceTree = SOURCE_ROOT; };
+		84E516B84DD94DE2BF1E7292 /* SchulNoten/Models/UserProfile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SchulNoten/Models/UserProfile.swift; sourceTree = SOURCE_ROOT; };
+		900D3D23D3824D89BEC2FCA3 /* SchulNoten/Services/AttestStorage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SchulNoten/Services/AttestStorage.swift; sourceTree = SOURCE_ROOT; };
+		925BF798D8F54E00B865417B /* SchulNoten/Services/SmartNotificationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SchulNoten/Services/SmartNotificationService.swift; sourceTree = SOURCE_ROOT; };
+		93265672C41641F89D937140 /* SchulNoten/Models/Halbjahr.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SchulNoten/Models/Halbjahr.swift; sourceTree = SOURCE_ROOT; };
+		96EDAE7710894BCCB87A90B4 /* SchulNoten/Services/DataStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SchulNoten/Services/DataStore.swift; sourceTree = SOURCE_ROOT; };
+		985D13E3762847D1AA00A377 /* SchulNoten/Theme/AppTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SchulNoten/Theme/AppTheme.swift; sourceTree = SOURCE_ROOT; };
+		988997CA25F64CD29EFE71AF /* SchulNoten/Services/DocumentScanService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SchulNoten/Services/DocumentScanService.swift; sourceTree = SOURCE_ROOT; };
+		B7643998D26C4DFEB33AFDB5 /* SchulNoten/Services/GoalValidationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SchulNoten/Services/GoalValidationService.swift; sourceTree = SOURCE_ROOT; };
+		B8CA5FDD76B34C9AA9DF75C8 /* SchulNoten/Models/Absence.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SchulNoten/Models/Absence.swift; sourceTree = SOURCE_ROOT; };
+		BA88D7F2AD4B4214867AA6BE /* SchulNoten/Views/Grades/GradesListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SchulNoten/Views/Grades/GradesListView.swift; sourceTree = SOURCE_ROOT; };
+		BAD30AB096204740ABC3B96D /* SchulNoten/Views/Grades/ReportCardScanView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SchulNoten/Views/Grades/ReportCardScanView.swift; sourceTree = SOURCE_ROOT; };
+		BD26B4FB35284C05B83E5D98 /* SchulNoten/Views/Onboarding/OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SchulNoten/Views/Onboarding/OnboardingView.swift; sourceTree = SOURCE_ROOT; };
+		BE652D39CBA348E490097700 /* SchulNotenWidgets/SchulNotenWidgets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SchulNotenWidgets/SchulNotenWidgets.swift; sourceTree = SOURCE_ROOT; };
+		C328365FFF4E4E49848A0876 /* SchulNoten/Services/TimetableLogic.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SchulNoten/Services/TimetableLogic.swift; sourceTree = SOURCE_ROOT; };
+		C58A5053F2DD40068856189B /* SchulNoten.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SchulNoten.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		C8CB11916EAA485DAC1B25E2 /* SchulNoten/Views/Home/HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SchulNoten/Views/Home/HomeView.swift; sourceTree = SOURCE_ROOT; };
+		CC596F17F51B4361A1B9A367 /* SchulNoten/App/RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SchulNoten/App/RootView.swift; sourceTree = SOURCE_ROOT; };
+		CC86E5F82D15455EA8FB3925 /* SchulNotenTests/GradeCalculatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SchulNotenTests/GradeCalculatorTests.swift; sourceTree = SOURCE_ROOT; };
+		CDE638E128344ABB8BC04C91 /* SchulNoten/Views/Main/MainTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SchulNoten/Views/Main/MainTabView.swift; sourceTree = SOURCE_ROOT; };
+		D5C396BC48044629A7424DDD /* SchulNoten/Views/Profile/ProfileView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SchulNoten/Views/Profile/ProfileView.swift; sourceTree = SOURCE_ROOT; };
+		D8579309FC0D4E3B8386D982 /* SchulNoten/Services/HolidayService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SchulNoten/Services/HolidayService.swift; sourceTree = SOURCE_ROOT; };
+		DAAFBC1374444A9590FA8CEC /* SchulNoten/Models/AppData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SchulNoten/Models/AppData.swift; sourceTree = SOURCE_ROOT; };
+		E1589FAE8DED4D64A934089F /* SchulNoten/Views/Components/SharedComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SchulNoten/Views/Components/SharedComponents.swift; sourceTree = SOURCE_ROOT; };
+		EAECCB2B3EA54CCDB8F0782E /* SchulNoten/Services/NotificationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SchulNoten/Services/NotificationService.swift; sourceTree = SOURCE_ROOT; };
+		EBC8CEA7979548F4AFE54E20 /* SchulNoten/Views/Calendar/SchoolCalendarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SchulNoten/Views/Calendar/SchoolCalendarView.swift; sourceTree = SOURCE_ROOT; };
+		F097AFEBA91D4722BFD334DF /* SchulNoten/Views/Calendar/CompactAddEventOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SchulNoten/Views/Calendar/CompactAddEventOverlay.swift; sourceTree = SOURCE_ROOT; };
+		F4387EDFE0E245148CC6A219 /* SchulNoten/Services/GradeCalculator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SchulNoten/Services/GradeCalculator.swift; sourceTree = SOURCE_ROOT; };
+		F60E7D0A37DE4249BB405D60 /* SchulNoten/Models/Grade.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SchulNoten/Models/Grade.swift; sourceTree = SOURCE_ROOT; };
+		F7E758F74B2E488D9B716244 /* SchulNoten/Models/Timetable.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SchulNoten/Models/Timetable.swift; sourceTree = SOURCE_ROOT; };
+		FDF8396C5CBD47239BA4FC8D /* SchulNoten/Views/Calendar/AddAbsenceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SchulNoten/Views/Calendar/AddAbsenceView.swift; sourceTree = SOURCE_ROOT; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		0EE8BB488EEA4238B4188BE3 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		74A81D9F42904957B71A12AC /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A43E2A5E3B4A44B1BB5AD044 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		075AE0F98DB349549F817A7C /* SchulNotenTests */ = {
+			isa = PBXGroup;
+			children = (
+				CC86E5F82D15455EA8FB3925 /* SchulNotenTests/GradeCalculatorTests.swift */,
+			);
+			name = SchulNotenTests;
+			sourceTree = "<group>";
+		};
+		2C3CAAC8317547FA9E2C1D4E /* SchulNotenWidgets */ = {
+			isa = PBXGroup;
+			children = (
+				BE652D39CBA348E490097700 /* SchulNotenWidgets/SchulNotenWidgets.swift */,
+			);
+			name = SchulNotenWidgets;
+			sourceTree = "<group>";
+		};
+		A5CD3A172FEC4FE8B9FECC8E /* SchulNoten */ = {
+			isa = PBXGroup;
+			children = (
+				4627892FC9724FE392BEB22B /* SchulNoten/App/AppState.swift */,
+				CC596F17F51B4361A1B9A367 /* SchulNoten/App/RootView.swift */,
+				DAAFBC1374444A9590FA8CEC /* SchulNoten/Models/AppData.swift */,
+				251225946EA6467BB1065E60 /* SchulNoten/Models/Bundesland.swift */,
+				5D80E5ADD1F441C083A83FB3 /* SchulNoten/Models/CalendarEvent.swift */,
+				F60E7D0A37DE4249BB405D60 /* SchulNoten/Models/Grade.swift */,
+				120531AB35824C00B2863E11 /* SchulNoten/Models/GradeType.swift */,
+				93265672C41641F89D937140 /* SchulNoten/Models/Halbjahr.swift */,
+				0148FBB9305C4CF7AC802D1A /* SchulNoten/Models/NotificationSettings.swift */,
+				717FC2F427474F1E805842BD /* SchulNoten/Models/ScanResults.swift */,
+				3DDE7A6923DA45768A6B5CD3 /* SchulNoten/Models/Subject.swift */,
+				F7E758F74B2E488D9B716244 /* SchulNoten/Models/Timetable.swift */,
+				84E516B84DD94DE2BF1E7292 /* SchulNoten/Models/UserProfile.swift */,
+				201969C1802E4C39A9114B22 /* SchulNoten/SchulNotenApp.swift */,
+				96EDAE7710894BCCB87A90B4 /* SchulNoten/Services/DataStore.swift */,
+				988997CA25F64CD29EFE71AF /* SchulNoten/Services/DocumentScanService.swift */,
+				F4387EDFE0E245148CC6A219 /* SchulNoten/Services/GradeCalculator.swift */,
+				D8579309FC0D4E3B8386D982 /* SchulNoten/Services/HolidayService.swift */,
+				EAECCB2B3EA54CCDB8F0782E /* SchulNoten/Services/NotificationService.swift */,
+				925BF798D8F54E00B865417B /* SchulNoten/Services/SmartNotificationService.swift */,
+				985D13E3762847D1AA00A377 /* SchulNoten/Theme/AppTheme.swift */,
+				414B39B8CF354DE69EC741CD /* SchulNoten/Theme/DesignSystem.swift */,
+				4150953C4CF04296AEB467A4 /* SchulNoten/Views/Calendar/CustomMonthCalendarView.swift */,
+				7E2E800E4AE847B08F21834B /* SchulNoten/Views/Calendar/CustomWeekCalendarView.swift */,
+				5B32BA2BF7114560B5ABBE27 /* SchulNoten/Views/Calendar/ExamPlanScanView.swift */,
+				EBC8CEA7979548F4AFE54E20 /* SchulNoten/Views/Calendar/SchoolCalendarView.swift */,
+				E1589FAE8DED4D64A934089F /* SchulNoten/Views/Components/SharedComponents.swift */,
+				4E609DAF670C4583B3BF92B9 /* SchulNoten/Views/Forecast/ForecastView.swift */,
+				1A5350B7EB3A45F790B2EF08 /* SchulNoten/Views/Grades/AddGradeView.swift */,
+				661DC40862C842B19D5F59C6 /* SchulNoten/Views/Grades/AddSubjectView.swift */,
+				BA88D7F2AD4B4214867AA6BE /* SchulNoten/Views/Grades/GradesListView.swift */,
+				BAD30AB096204740ABC3B96D /* SchulNoten/Views/Grades/ReportCardScanView.swift */,
+				6BC80D31D5DF4C84AFF10DBF /* SchulNoten/Views/Grades/SubjectDetailView.swift */,
+				C8CB11916EAA485DAC1B25E2 /* SchulNoten/Views/Home/HomeView.swift */,
+				CDE638E128344ABB8BC04C91 /* SchulNoten/Views/Main/MainTabView.swift */,
+				BD26B4FB35284C05B83E5D98 /* SchulNoten/Views/Onboarding/OnboardingView.swift */,
+				D5C396BC48044629A7424DDD /* SchulNoten/Views/Profile/ProfileView.swift */,
+				2E13988E1DEE452AA54ED9C6 /* SchulNoten/Views/Timetable/TimetableView.swift */,
+				B8CA5FDD76B34C9AA9DF75C8 /* SchulNoten/Models/Absence.swift */,
+				C328365FFF4E4E49848A0876 /* SchulNoten/Services/TimetableLogic.swift */,
+				B7643998D26C4DFEB33AFDB5 /* SchulNoten/Services/GoalValidationService.swift */,
+				900D3D23D3824D89BEC2FCA3 /* SchulNoten/Services/AttestStorage.swift */,
+				256399452DF2447AA277C329 /* SchulNoten/Services/WidgetDataStore.swift */,
+				1396D628CFF843E4B116A75F /* SchulNoten/Views/Components/ShakeEffect.swift */,
+				F097AFEBA91D4722BFD334DF /* SchulNoten/Views/Calendar/CompactAddEventOverlay.swift */,
+				FDF8396C5CBD47239BA4FC8D /* SchulNoten/Views/Calendar/AddAbsenceView.swift */,
+				0B92A107A0B84583B7264D98 /* SchulNoten/Assets.xcassets */,
+			);
+			name = SchulNoten;
+			sourceTree = "<group>";
+		};
+		A8B9055113894292AD05F793 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				C58A5053F2DD40068856189B /* SchulNoten.app */,
+				1ADCE94626154223979A398F /* SchulNotenTests.xctest */,
+				41EA174E3AA44B60B29704DA /* SchulNotenWidgets.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		B3C325600AAA41CA9A793058 = {
+			isa = PBXGroup;
+			children = (
+				A5CD3A172FEC4FE8B9FECC8E /* SchulNoten */,
+				075AE0F98DB349549F817A7C /* SchulNotenTests */,
+				2C3CAAC8317547FA9E2C1D4E /* SchulNotenWidgets */,
+				A8B9055113894292AD05F793 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		39D0BF9B1A5C4ABEA5E15560 /* SchulNotenWidgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 3DAB7C21E42E4550BA42720D /* Build configuration list for PBXNativeTarget "SchulNotenWidgets" */;
+			buildPhases = (
+				52839D81645A495399F19AA4 /* Sources */,
+				74A81D9F42904957B71A12AC /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = SchulNotenWidgets;
+			productName = SchulNotenWidgets;
+			productReference = 41EA174E3AA44B60B29704DA /* SchulNotenWidgets.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		B9B44C2B39D847A0821843EC /* SchulNotenTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 53742AA26C70400A8AD4FA1B /* Build configuration list for PBXNativeTarget "SchulNotenTests" */;
+			buildPhases = (
+				56857A726BF64F419648372A /* Sources */,
+				0EE8BB488EEA4238B4188BE3 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				97B30EB8DFB145978244F191 /* PBXTargetDependency */,
+			);
+			name = SchulNotenTests;
+			productName = SchulNotenTests;
+			productReference = 1ADCE94626154223979A398F /* SchulNotenTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		D077C780DE5844029EE5F65E /* SchulNoten */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F84D8E7F954746E0A5530015 /* Build configuration list for PBXNativeTarget "SchulNoten" */;
+			buildPhases = (
+				D54C9BCFB5AF4FBB8E53AB2B /* Sources */,
+				A43E2A5E3B4A44B1BB5AD044 /* Frameworks */,
+				83770B0712014690A4308E65 /* Resources */,
+				A1EMBED0000000000000001 /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				C231B465CA26469AA860541F /* PBXTargetDependency */,
+			);
+			name = SchulNoten;
+			productName = SchulNoten;
+			productReference = C58A5053F2DD40068856189B /* SchulNoten.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		E9BB3EE87BEF4A91B5914591 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 2660;
+				TargetAttributes = {
+					B9B44C2B39D847A0821843EC = {
+						CreatedOnToolsVersion = 16.0;
+						TestTargetID = D077C780DE5844029EE5F65E;
+					};
+					D077C780DE5844029EE5F65E = {
+						CreatedOnToolsVersion = 16.0;
+					};
+				};
+			};
+			buildConfigurationList = C416904D1BBE4AC2869267C3 /* Build configuration list for PBXProject "SchulNoten" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = de;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				de,
+				Base,
+			);
+			mainGroup = B3C325600AAA41CA9A793058;
+			productRefGroup = A8B9055113894292AD05F793 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				D077C780DE5844029EE5F65E /* SchulNoten */,
+				B9B44C2B39D847A0821843EC /* SchulNotenTests */,
+				39D0BF9B1A5C4ABEA5E15560 /* SchulNotenWidgets */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		83770B0712014690A4308E65 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				DC2FD83E3A884BDF8D8E73C2 /* SchulNoten/Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		52839D81645A495399F19AA4 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				8B6127550D9F4FD689DAA4E2 /* SchulNotenWidgets/SchulNotenWidgets.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		56857A726BF64F419648372A /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				06B1000C57314BEB936496ED /* SchulNotenTests/GradeCalculatorTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D54C9BCFB5AF4FBB8E53AB2B /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				574EDD21E1B24D54B557BE65 /* SchulNoten/App/AppState.swift in Sources */,
+				AE116B1F650147CE884D6EE3 /* SchulNoten/App/RootView.swift in Sources */,
+				9F836C25C48B4CC48A03B02C /* SchulNoten/Models/AppData.swift in Sources */,
+				6437737B3B0247FE912B1084 /* SchulNoten/Models/Bundesland.swift in Sources */,
+				CA1ED4C2DEBC47AB84C28360 /* SchulNoten/Models/CalendarEvent.swift in Sources */,
+				FD0135633A4045ECBEFFF0F4 /* SchulNoten/Models/Grade.swift in Sources */,
+				49B9BD804DBF4244B23EB4D3 /* SchulNoten/Models/GradeType.swift in Sources */,
+				226835F2EF0F4767B54317D9 /* SchulNoten/Models/Halbjahr.swift in Sources */,
+				9D998CD74B024634920219F2 /* SchulNoten/Models/NotificationSettings.swift in Sources */,
+				2BBDBA4971F54C2A9231CB2F /* SchulNoten/Models/ScanResults.swift in Sources */,
+				5503E40A3935480AB5B6D42D /* SchulNoten/Models/Subject.swift in Sources */,
+				12BF3AF3DC5F43E5807AA63B /* SchulNoten/Models/Timetable.swift in Sources */,
+				EDE934589D59482C9C0633F7 /* SchulNoten/Models/UserProfile.swift in Sources */,
+				B446443AD0454B5AB318E1DE /* SchulNoten/SchulNotenApp.swift in Sources */,
+				9BD699DE67634778BD43C718 /* SchulNoten/Services/DataStore.swift in Sources */,
+				7FC0091D52924535AAA4ABA4 /* SchulNoten/Services/DocumentScanService.swift in Sources */,
+				0E257E0EDFD847E39DAC8796 /* SchulNoten/Services/GradeCalculator.swift in Sources */,
+				5E9CD7D9B2DF4A409CB33EC3 /* SchulNoten/Services/HolidayService.swift in Sources */,
+				A9A31749327A4B25AFA68DE5 /* SchulNoten/Services/NotificationService.swift in Sources */,
+				8351463FA29F49659272BBBD /* SchulNoten/Services/SmartNotificationService.swift in Sources */,
+				2BF312AEB2F34BC0A0A15DDF /* SchulNoten/Theme/AppTheme.swift in Sources */,
+				71E4ED5B9DF14769820D895C /* SchulNoten/Theme/DesignSystem.swift in Sources */,
+				91160F2757AC42B892BDB937 /* SchulNoten/Views/Calendar/CustomMonthCalendarView.swift in Sources */,
+				8CD3CFE052F341C684A34547 /* SchulNoten/Views/Calendar/CustomWeekCalendarView.swift in Sources */,
+				F5CA0BD03ED642239C21FCA5 /* SchulNoten/Views/Calendar/ExamPlanScanView.swift in Sources */,
+				64F748EC6ADB41F3AB653680 /* SchulNoten/Views/Calendar/SchoolCalendarView.swift in Sources */,
+				74981AA0E82A4F688936DD6E /* SchulNoten/Views/Components/SharedComponents.swift in Sources */,
+				FEDB1114ED0E46F59CB67998 /* SchulNoten/Views/Forecast/ForecastView.swift in Sources */,
+				06B77B9BD29F44CE99ABA630 /* SchulNoten/Views/Grades/AddGradeView.swift in Sources */,
+				1038746219BC4A05A5338FC5 /* SchulNoten/Views/Grades/AddSubjectView.swift in Sources */,
+				1D4FBECC06B84423BC949B41 /* SchulNoten/Views/Grades/GradesListView.swift in Sources */,
+				69B66299B1264DFB9E7C0656 /* SchulNoten/Views/Grades/ReportCardScanView.swift in Sources */,
+				5069F07F0959405CA0224AF8 /* SchulNoten/Views/Grades/SubjectDetailView.swift in Sources */,
+				81679E5A046A4C64A6210516 /* SchulNoten/Views/Home/HomeView.swift in Sources */,
+				6277CB8ACA114557A8A1DE11 /* SchulNoten/Views/Main/MainTabView.swift in Sources */,
+				E4342393573E4843A413B1D9 /* SchulNoten/Views/Onboarding/OnboardingView.swift in Sources */,
+				48FBE12A8B444F47B4B0703A /* SchulNoten/Views/Profile/ProfileView.swift in Sources */,
+				30C29610C847438B99DABED4 /* SchulNoten/Views/Timetable/TimetableView.swift in Sources */,
+				3B5D55A6A00B45058AEFECA5 /* SchulNoten/Models/Absence.swift in Sources */,
+				9D7C8B056E1B4F83A57F4CFC /* SchulNoten/Services/TimetableLogic.swift in Sources */,
+				A50B75B16C2E4D41BAABC1DC /* SchulNoten/Services/GoalValidationService.swift in Sources */,
+				95B85EEF87C240A2970F3215 /* SchulNoten/Services/AttestStorage.swift in Sources */,
+				F952067A482E444E8EEC775C /* SchulNoten/Services/WidgetDataStore.swift in Sources */,
+				D5F49DF6D0654FA190DA209E /* SchulNoten/Views/Components/ShakeEffect.swift in Sources */,
+				16CA7A55219046D9AC39FD9F /* SchulNoten/Views/Calendar/CompactAddEventOverlay.swift in Sources */,
+				5233B2B04A874654911C37C4 /* SchulNoten/Views/Calendar/AddAbsenceView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		97B30EB8DFB145978244F191 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = D077C780DE5844029EE5F65E /* SchulNoten */;
+			targetProxy = 25BCFB7F7C90431DA288C183 /* PBXContainerItemProxy */;
+		};
+		C231B465CA26469AA860541F /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 39D0BF9B1A5C4ABEA5E15560 /* SchulNotenWidgets */;
+			targetProxy = AE0545A0279C49D0AA116B56 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		19C4622BB8F647D893492E8C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		2ECC990B3131431AB67461A0 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = SchulNoten/SchulNoten.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = H57QVHKRVA;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = SchulNoten;
+				INFOPLIST_KEY_NSCameraUsageDescription = "Zum Scannen von Zeugnissen und Prüfungsplänen";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Zum Importieren von Zeugnissen und Prüfungsplänen";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = de.schulnoten.app;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		613907F1AD6E4BC289B5C1AB /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = de.schulnoten.app.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/SchulNoten.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/SchulNoten";
+			};
+			name = Release;
+		};
+		7099DAC6E9604951A35752C6 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = SchulNotenWidgets/SchulNotenWidgets.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = H57QVHKRVA;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = SchulNotenWidgets/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = de.schulnoten.app.SchulNotenWidgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		B183632FA7ED4802B2EF16FC /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = SchulNoten/SchulNoten.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = H57QVHKRVA;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = SchulNoten;
+				INFOPLIST_KEY_NSCameraUsageDescription = "Zum Scannen von Zeugnissen und Prüfungsplänen";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Zum Importieren von Zeugnissen und Prüfungsplänen";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = de.schulnoten.app;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		BAC5C1646BE74331A127F0E3 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_VERSION = 5.0;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		DCFFDA187D5C4521900E086D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = SchulNotenWidgets/SchulNotenWidgets.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = H57QVHKRVA;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = SchulNotenWidgets/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = de.schulnoten.app.SchulNotenWidgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		E107CE59DF3F42F890D95570 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = de.schulnoten.app.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/SchulNoten.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/SchulNoten";
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		3DAB7C21E42E4550BA42720D /* Build configuration list for PBXNativeTarget "SchulNotenWidgets" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				DCFFDA187D5C4521900E086D /* Debug */,
+				7099DAC6E9604951A35752C6 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		53742AA26C70400A8AD4FA1B /* Build configuration list for PBXNativeTarget "SchulNotenTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E107CE59DF3F42F890D95570 /* Debug */,
+				613907F1AD6E4BC289B5C1AB /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		C416904D1BBE4AC2869267C3 /* Build configuration list for PBXProject "SchulNoten" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				19C4622BB8F647D893492E8C /* Debug */,
+				BAC5C1646BE74331A127F0E3 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		F84D8E7F954746E0A5530015 /* Build configuration list for PBXNativeTarget "SchulNoten" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				2ECC990B3131431AB67461A0 /* Debug */,
+				B183632FA7ED4802B2EF16FC /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = E9BB3EE87BEF4A91B5914591 /* Project object */;
+}
