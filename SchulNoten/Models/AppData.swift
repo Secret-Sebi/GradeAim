@@ -1,7 +1,7 @@
 import Foundation
 
 struct AppData: Codable, Equatable {
-    static let currentVersion = 4
+    static let currentVersion = 23
 
     var dataVersion: Int
     var profile: UserProfile
@@ -9,15 +9,28 @@ struct AppData: Codable, Equatable {
     var grades: [Grade]
     var events: [CalendarEvent]
     var gradeTypeWeights: [GradeType: Double]
+    var defaultRegularPerformanceWeights: SubjectPerformanceWeights
     var halbjahre: [HalbjahrRecord]
     var timetable: TimetableData
     var notificationSettings: NotificationSettings
     var absences: [AbsenceRecord]
     var currentHalbjahr: Int
+    var abiExams: [AbiExamSlot]
+    var realschuleFinalExams: [RealschuleFinalExamSlot]
+    var archivedSchoolYears: [ArchivedSchoolYear]
+    var savedWorkspaces: [SavedGradeWorkspace]
+    var activeYearWorkspace: SchoolYearSnapshot?
+    var viewingArchivedYearId: UUID?
+    var needsNewYearSetup: Bool
+    var pendingSetupGradeLevel: GradeLevelSelection?
+    var pendingSetupKind: YearSetupKind?
+    var cloudMeta: AppDataCloudMeta
 
     enum CodingKeys: String, CodingKey {
-        case dataVersion, profile, subjects, grades, events, gradeTypeWeights
-        case halbjahre, timetable, notificationSettings, absences, currentHalbjahr
+        case dataVersion, profile, subjects, grades, events, gradeTypeWeights, defaultRegularPerformanceWeights
+        case halbjahre, timetable, notificationSettings, absences, currentHalbjahr, abiExams, realschuleFinalExams
+        case archivedSchoolYears, savedWorkspaces, activeYearWorkspace, viewingArchivedYearId
+        case needsNewYearSetup, pendingSetupGradeLevel, pendingSetupKind, cloudMeta
     }
 
     init(
@@ -27,11 +40,22 @@ struct AppData: Codable, Equatable {
         grades: [Grade],
         events: [CalendarEvent],
         gradeTypeWeights: [GradeType: Double],
+        defaultRegularPerformanceWeights: SubjectPerformanceWeights = .default,
         halbjahre: [HalbjahrRecord],
         timetable: TimetableData,
         notificationSettings: NotificationSettings,
         absences: [AbsenceRecord],
-        currentHalbjahr: Int
+        currentHalbjahr: Int,
+        abiExams: [AbiExamSlot] = AbiRulesProvider.defaultRegularSlots(for: AbiRulesProvider.rules(for: .default)),
+        realschuleFinalExams: [RealschuleFinalExamSlot] = [],
+        archivedSchoolYears: [ArchivedSchoolYear] = [],
+        savedWorkspaces: [SavedGradeWorkspace] = [],
+        activeYearWorkspace: SchoolYearSnapshot? = nil,
+        viewingArchivedYearId: UUID? = nil,
+        needsNewYearSetup: Bool = false,
+        pendingSetupGradeLevel: GradeLevelSelection? = nil,
+        pendingSetupKind: YearSetupKind? = nil,
+        cloudMeta: AppDataCloudMeta = AppDataCloudMeta()
     ) {
         self.dataVersion = dataVersion
         self.profile = profile
@@ -39,11 +63,22 @@ struct AppData: Codable, Equatable {
         self.grades = grades
         self.events = events
         self.gradeTypeWeights = gradeTypeWeights
+        self.defaultRegularPerformanceWeights = defaultRegularPerformanceWeights
         self.halbjahre = halbjahre
         self.timetable = timetable
         self.notificationSettings = notificationSettings
         self.absences = absences
         self.currentHalbjahr = currentHalbjahr
+        self.abiExams = abiExams
+        self.realschuleFinalExams = realschuleFinalExams
+        self.archivedSchoolYears = archivedSchoolYears
+        self.savedWorkspaces = savedWorkspaces
+        self.activeYearWorkspace = activeYearWorkspace
+        self.viewingArchivedYearId = viewingArchivedYearId
+        self.needsNewYearSetup = needsNewYearSetup
+        self.pendingSetupGradeLevel = pendingSetupGradeLevel
+        self.pendingSetupKind = pendingSetupKind
+        self.cloudMeta = cloudMeta
     }
 
     init(from decoder: Decoder) throws {
@@ -54,11 +89,27 @@ struct AppData: Codable, Equatable {
         grades = try c.decodeIfPresent([Grade].self, forKey: .grades) ?? []
         events = try c.decodeIfPresent([CalendarEvent].self, forKey: .events) ?? []
         gradeTypeWeights = try c.decodeIfPresent([GradeType: Double].self, forKey: .gradeTypeWeights) ?? GradeType.defaultWeights
+        defaultRegularPerformanceWeights = try c.decodeIfPresent(
+            SubjectPerformanceWeights.self,
+            forKey: .defaultRegularPerformanceWeights
+        ) ?? .default
         halbjahre = try c.decodeIfPresent([HalbjahrRecord].self, forKey: .halbjahre) ?? HalbjahrRecord.defaultRecords()
         timetable = try c.decodeIfPresent(TimetableData.self, forKey: .timetable) ?? .empty
         notificationSettings = try c.decodeIfPresent(NotificationSettings.self, forKey: .notificationSettings) ?? .default
         absences = try c.decodeIfPresent([AbsenceRecord].self, forKey: .absences) ?? []
         currentHalbjahr = try c.decodeIfPresent(Int.self, forKey: .currentHalbjahr) ?? 1
+        abiExams = try c.decodeIfPresent([AbiExamSlot].self, forKey: .abiExams)
+            ?? AbiRulesProvider.defaultRegularSlots(for: AbiRulesProvider.rules(for: profile))
+        realschuleFinalExams = try c.decodeIfPresent([RealschuleFinalExamSlot].self, forKey: .realschuleFinalExams)
+            ?? RealschuleGraduationExamProvider.defaultSlots(for: profile)
+        archivedSchoolYears = try c.decodeIfPresent([ArchivedSchoolYear].self, forKey: .archivedSchoolYears) ?? []
+        savedWorkspaces = try c.decodeIfPresent([SavedGradeWorkspace].self, forKey: .savedWorkspaces) ?? []
+        activeYearWorkspace = try c.decodeIfPresent(SchoolYearSnapshot.self, forKey: .activeYearWorkspace)
+        viewingArchivedYearId = try c.decodeIfPresent(UUID.self, forKey: .viewingArchivedYearId)
+        needsNewYearSetup = try c.decodeIfPresent(Bool.self, forKey: .needsNewYearSetup) ?? false
+        pendingSetupGradeLevel = try c.decodeIfPresent(GradeLevelSelection.self, forKey: .pendingSetupGradeLevel)
+        pendingSetupKind = try c.decodeIfPresent(YearSetupKind.self, forKey: .pendingSetupKind)
+        cloudMeta = try c.decodeIfPresent(AppDataCloudMeta.self, forKey: .cloudMeta) ?? AppDataCloudMeta()
     }
 
     static let empty = AppData(
@@ -72,7 +123,9 @@ struct AppData: Codable, Equatable {
         timetable: .empty,
         notificationSettings: .default,
         absences: [],
-        currentHalbjahr: 1
+        currentHalbjahr: 1,
+        abiExams: AbiRulesProvider.defaultRegularSlots(for: AbiRulesProvider.rules(for: .default)),
+        realschuleFinalExams: RealschuleGraduationExamProvider.defaultSlots(for: .default)
     )
 }
 
@@ -84,7 +137,7 @@ extension GradeType {
 
 extension CalendarEvent {
     enum CodingKeys: String, CodingKey {
-        case id, title, subjectId, date, colorHex, notes, kind, hasSpecificTime
+        case id, title, subjectId, date, colorHex, notes, kind, hasSpecificTime, syncUpdatedAt
     }
 
     init(from decoder: Decoder) throws {
@@ -97,12 +150,13 @@ extension CalendarEvent {
         notes = try c.decodeIfPresent(String.self, forKey: .notes) ?? ""
         kind = try c.decodeIfPresent(CalendarEventKind.self, forKey: .kind) ?? .sonstiges
         hasSpecificTime = try c.decodeIfPresent(Bool.self, forKey: .hasSpecificTime) ?? false
+        syncUpdatedAt = try c.decodeIfPresent(Date.self, forKey: .syncUpdatedAt)
     }
 }
 
 extension TimetableData {
     enum CodingKeys: String, CodingKey {
-        case slots, assignments, entries, uploadedImagePath
+        case slots, assignments, defaultRoomBySubjectId, entries, uploadedImagePath
     }
 
     init(from decoder: Decoder) throws {
@@ -111,6 +165,7 @@ extension TimetableData {
            let assignments = try? c.decode([TimetableAssignment].self, forKey: .assignments) {
             self.slots = slots
             self.assignments = assignments
+            self.defaultRoomBySubjectId = try c.decodeIfPresent([String: String].self, forKey: .defaultRoomBySubjectId) ?? [:]
         } else if let legacy = try? c.decode([TimetableEntry].self, forKey: .entries) {
             let defaultSlots = TimeSlot.defaultLessonSlots
             self.slots = defaultSlots
@@ -118,6 +173,7 @@ extension TimetableData {
                 guard let slot = defaultSlots[safe: entry.hour - 1] else { return nil }
                 return TimetableAssignment(slotId: slot.id, weekday: entry.weekday, subjectId: entry.subjectId)
             }
+            self.defaultRoomBySubjectId = [:]
         } else {
             self = .empty
         }
@@ -127,6 +183,9 @@ extension TimetableData {
         var c = encoder.container(keyedBy: CodingKeys.self)
         try c.encode(slots, forKey: .slots)
         try c.encode(assignments, forKey: .assignments)
+        if !defaultRoomBySubjectId.isEmpty {
+            try c.encode(defaultRoomBySubjectId, forKey: .defaultRoomBySubjectId)
+        }
     }
 }
 

@@ -2,95 +2,596 @@ import SwiftUI
 
 struct ProfileView: View {
     @Environment(AppState.self) private var appState
+    @Environment(AccountManager.self) private var accountManager
+    @Environment(CloudSyncService.self) private var cloudSync
+    @Environment(\.openURL) private var openURL
     @State private var showEditProfile = false
-    @State private var showWeightSettings = false
+    @State private var showSchoolSelection = false
     @State private var showNotificationSettings = false
+    @State private var showResetConfirmation = false
+    @State private var showCloseYearConfirmation = false
+    @State private var showChangeGradeSheet = false
+    @State private var pendingArchiveId: UUID?
+    @State private var showOpenArchiveConfirmation = false
+    @State private var pendingGradeChange: PendingGradeChange?
+    @State private var showChangeGradeConfirmation = false
+    @State private var closeYearBlockedMessage: String?
+    @State private var showCloseYearBlocked = false
+    @State private var showAlreadyArchivedAlert = false
+    @State private var alreadyArchivedTitle = ""
+    @State private var legalDocument: LegalDocumentKind?
+    @State private var showSchoolTypeConfirmation = false
+    @State private var appleErrorMessage: String?
+
+    private enum PendingGradeChange {
+        case regularToRegular(GradeLevelSelection)
+        case regularToAbitur
+        case abiturToRegular(GradeLevelSelection)
+    }
 
     var body: some View {
         NavigationStack {
-            List {
-                Section {
-                    HStack(spacing: 16) {
-                        Image(systemName: "graduationcap.fill")
-                            .font(.largeTitle)
-                            .foregroundStyle(AppTheme.accent)
-                            .frame(width: 56, height: 56)
-                            .background(AppTheme.accent.opacity(0.15))
-                            .clipShape(Circle())
+            ScrollView {
+                VStack(spacing: 14) {
+                    profileHeaderCard
+                    goalCard
+                    if !appState.data.needsNewYearSetup {
+                        schoolYearCard
+                    }
+                    if !appState.sortedArchivedSchoolYears.isEmpty {
+                        archivedYearsCard
+                    }
+                    settingsCard
+                    infoCard
+                    legalCard
+                    resetAppCard
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 8)
+            }
+            .background(AppTheme.screenBackground)
+            .navigationTitle(appState.loc("settings.title"))
+            .sheet(isPresented: $showEditProfile) { EditProfileView() }
+            .sheet(isPresented: $showSchoolSelection) { SchoolSelectionSheet() }
+            .sheet(isPresented: $showNotificationSettings) { NotificationSettingsView() }
+            .sheet(item: $legalDocument) { document in
+                LegalDocumentView(document: document)
+            }
+            .alert(appleErrorMessage ?? "", isPresented: Binding(
+                get: { appleErrorMessage != nil },
+                set: { if !$0 { appleErrorMessage = nil } }
+            )) {
+                Button(appState.loc("common.ok"), role: .cancel) {}
+            }
+            .alert(appState.loc("settings.resetConfirmTitle"), isPresented: $showResetConfirmation) {
+                Button(appState.loc("common.cancel"), role: .cancel) {}
+                Button(appState.loc("settings.resetConfirmAction"), role: .destructive) {
+                    appState.resetApp()
+                }
+            } message: {
+                Text(appState.loc("settings.resetConfirmMessage"))
+            }
+            .alert(appState.loc("schoolType.switchTitle"), isPresented: $showSchoolTypeConfirmation) {
+                Button(appState.loc("common.cancel"), role: .cancel) {}
+                Button(appState.loc("schoolType.switchConfirm")) {
+                    appState.beginSchoolTypeSwitch()
+                }
+            } message: {
+                Text(appState.loc("schoolType.switchMessage"))
+            }
+            .alert(appState.loc("schoolYear.closeConfirmTitle"), isPresented: $showCloseYearConfirmation) {
+                Button(appState.loc("common.cancel"), role: .cancel) {}
+                Button(appState.loc("schoolYear.closeYearAction")) {
+                    let result = appState.closeCurrentSchoolYear()
+                    switch result {
+                    case .success:
+                        break
+                    case .alreadyArchived(let displayTitle):
+                        alreadyArchivedTitle = displayTitle
+                        showAlreadyArchivedAlert = true
+                    case .incompleteSubjects, .invalidState:
+                        break
+                    }
+                }
+            } message: {
+                Text(appState.loc("schoolYear.closeConfirmMessage"))
+            }
+            .alert(appState.loc("schoolYear.alreadyArchivedTitle"), isPresented: $showAlreadyArchivedAlert) {
+                Button(appState.loc("common.ok"), role: .cancel) {}
+            } message: {
+                Text(appState.loc("schoolYear.alreadyArchivedMessage", alreadyArchivedTitle))
+            }
+            .alert(appState.loc("schoolYear.closeBlockedTitle"), isPresented: $showCloseYearBlocked) {
+                Button(appState.loc("common.ok"), role: .cancel) {}
+            } message: {
+                Text(closeYearBlockedMessage ?? "")
+            }
+            .alert(openArchiveTitle, isPresented: $showOpenArchiveConfirmation) {
+                Button(appState.loc("common.cancel"), role: .cancel) {
+                    pendingArchiveId = nil
+                }
+                Button(appState.loc("schoolYear.viewAction")) {
+                    if let id = pendingArchiveId {
+                        appState.openArchivedSchoolYear(id: id)
+                    }
+                    pendingArchiveId = nil
+                }
+            } message: {
+                Text(openArchiveMessage)
+            }
+            .alert(changeGradeTitle, isPresented: $showChangeGradeConfirmation) {
+                Button(appState.loc("common.cancel"), role: .cancel) {
+                    pendingGradeChange = nil
+                }
+                Button(changeGradeActionTitle) {
+                    applyPendingGradeChange()
+                    pendingGradeChange = nil
+                    showChangeGradeSheet = false
+                }
+            } message: {
+                Text(changeGradeMessage)
+            }
+            .sheet(isPresented: $showChangeGradeSheet) {
+                ChangeGradeLevelSheet { level in
+                    let kind = SchoolYearManager.changeKind(from: appState.profile.gradeLevel, to: level)
+                    switch kind {
+                    case .same:
+                        return
+                    case .regularToRegular:
+                        pendingGradeChange = .regularToRegular(level)
+                    case .regularToAbitur:
+                        pendingGradeChange = .regularToAbitur
+                    case .abiturToRegular:
+                        pendingGradeChange = .abiturToRegular(level)
+                    }
+                    showChangeGradeConfirmation = true
+                }
+            }
+        }
+    }
 
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(appState.profile.jahrgangsstufe.isEmpty ? "Oberstufe" : appState.profile.jahrgangsstufe)
-                                .font(.headline)
+    private var openArchiveTitle: String {
+        guard let id = pendingArchiveId,
+              let archive = appState.sortedArchivedSchoolYears.first(where: { $0.id == id }) else {
+            return appState.loc("schoolYear.viewArchiveTitle")
+        }
+        return appState.loc("schoolYear.viewArchiveTitleNamed", archive.displayTitle)
+    }
+
+    private var openArchiveMessage: String {
+        appState.loc("schoolYear.viewArchiveMessage")
+    }
+
+    private var changeGradeTitle: String {
+        switch pendingGradeChange {
+        case .regularToAbitur:
+            return appState.loc("schoolYear.switchToAbiturTitle")
+        case .abiturToRegular(let level):
+            if appState.hasSavedWorkspace(for: level) {
+                return appState.loc(
+                    "schoolYear.switchToGradeTitle",
+                    level.localizedLabel(language: appState.language)
+                )
+            }
+            return appState.loc("schoolYear.switchFromAbiturTitle")
+        default:
+            return appState.loc("schoolYear.changeGradeTitle")
+        }
+    }
+
+    private var changeGradeActionTitle: String {
+        switch pendingGradeChange {
+        case .regularToAbitur:
+            return appState.loc("schoolYear.switchToAbiturAction")
+        case .abiturToRegular(let level):
+            if appState.hasSavedWorkspace(for: level) {
+                return appState.loc(
+                    "schoolYear.switchToGradeAction",
+                    level.localizedLabel(language: appState.language)
+                )
+            }
+            return appState.loc("schoolYear.switchFromAbiturAction")
+        default:
+            return appState.loc("schoolYear.changeGradeAction")
+        }
+    }
+
+    private var changeGradeMessage: String {
+        switch pendingGradeChange {
+        case .regularToAbitur:
+            if appState.hasSavedWorkspace(for: .abitur) {
+                return appState.loc("schoolYear.switchToAbiturRestoreMessage")
+            }
+            return appState.loc(
+                "schoolYear.switchToAbiturMessage",
+                appState.profile.gradeLevel.localizedLabel(language: appState.language)
+            )
+        case .abiturToRegular(let level):
+            let label = level.localizedLabel(language: appState.language)
+            if appState.hasSavedWorkspace(for: level) {
+                return appState.loc("schoolYear.switchToGradeRestoreMessage", label)
+            }
+            return appState.loc("schoolYear.switchFromAbiturMessage")
+        case .regularToRegular(let level):
+            return appState.loc(
+                "schoolYear.changeGradeMessageNamed",
+                appState.profile.gradeLevel.localizedLabel(language: appState.language),
+                level.localizedLabel(language: appState.language)
+            )
+        case nil:
+            return appState.loc("schoolYear.changeGradeMessage")
+        }
+    }
+
+    private func applyPendingGradeChange() {
+        switch pendingGradeChange {
+        case .regularToRegular(let level):
+            appState.changeCurrentGradeLevel(to: level)
+        case .regularToAbitur:
+            appState.transitionToAbiturMode()
+        case .abiturToRegular(let level):
+            appState.transitionFromAbiturToRegular(gradeLevel: level)
+        case nil:
+            break
+        }
+    }
+
+    private var schoolYearCard: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(appState.loc("schoolYear.sectionTitle"))
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(AppTheme.secondaryText)
+                .tracking(1.1)
+
+            infoRow(
+                title: appState.loc("settings.schoolYear"),
+                value: appState.profile.schoolYearLabel
+            )
+            infoRow(
+                title: appState.loc("settings.gradeLevel"),
+                value: appState.profile.gradeLevel.localizedLabel(language: appState.language)
+            )
+
+            if !appState.isViewingArchivedYear {
+                settingsButton(appState.loc("schoolYear.changeGrade")) {
+                    showChangeGradeSheet = true
+                }
+
+                Button {
+                    if appState.canCloseCurrentSchoolYear {
+                        showCloseYearConfirmation = true
+                    } else {
+                        let missing = appState.subjectsMissingGradesForClose.map(\.name).joined(separator: ", ")
+                        closeYearBlockedMessage = appState.loc("schoolYear.closeBlockedMessage", missing)
+                        showCloseYearBlocked = true
+                    }
+                } label: {
+                    HStack {
+                        Text(appState.loc("schoolYear.closeYear"))
+                            .foregroundStyle(AppTheme.primaryText)
+                        Spacer()
+                        Image(systemName: "chevron.right")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(AppTheme.secondaryText)
+                    }
+                    .padding(.vertical, 12)
+                    .padding(.horizontal, 12)
+                    .background(AppTheme.cardBackground.opacity(0.65))
+                    .clipShape(RoundedRectangle(cornerRadius: 12))
+                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(AppTheme.cardBorder.opacity(0.5)))
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .darkCard()
+    }
+
+    private var archivedYearsCard: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(appState.loc("schoolYear.archivedSectionTitle"))
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(AppTheme.secondaryText)
+                .tracking(1.1)
+
+            ForEach(appState.sortedArchivedSchoolYears) { archive in
+                Button {
+                    pendingArchiveId = archive.id
+                    showOpenArchiveConfirmation = true
+                } label: {
+                    HStack {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(archive.displayTitle)
                                 .foregroundStyle(AppTheme.primaryText)
-                            Text(appState.profile.schule.isEmpty ? "Gymnasium" : appState.profile.schule)
-                                .font(.subheadline)
-                                .foregroundStyle(AppTheme.secondaryText)
-                            Text("\(appState.profile.bundesland.rawValue) · \(appState.profile.bundesland.gymnasiumModelLabel)")
+                            Text(archive.schoolYearLabel)
                                 .font(.caption)
                                 .foregroundStyle(AppTheme.secondaryText)
                         }
-                    }
-                    .listRowBackground(AppTheme.cardBackground)
-                }
-
-                Section("Ziel") {
-                    HStack {
-                        Text("Zielschnitt")
                         Spacer()
-                        Text("\(GradeCalculator.formatAverage(appState.profile.targetPoints)) Pkt.")
-                            .bold()
-                            .foregroundStyle(AppTheme.pointColor(for: appState.profile.targetPoints))
-                    }
-                    .listRowBackground(AppTheme.cardBackground)
-
-                    if !appState.profile.personalGoal.isEmpty {
-                        Text(appState.profile.personalGoal)
-                            .font(.subheadline)
-                            .foregroundStyle(AppTheme.secondaryText)
-                            .listRowBackground(AppTheme.cardBackground)
-                    }
-                }
-
-                Section("Einstellungen") {
-                    Button("Profil bearbeiten") { showEditProfile = true }
-                        .listRowBackground(AppTheme.cardBackground)
-                    Button("Gewichtungen anpassen") { showWeightSettings = true }
-                        .listRowBackground(AppTheme.cardBackground)
-                    Button("Erinnerungen") { showNotificationSettings = true }
-                        .listRowBackground(AppTheme.cardBackground)
-                }
-
-                Section("Info") {
-                    HStack {
-                        Text("Fächer")
-                        Spacer()
-                        Text("\(appState.data.subjects.count)")
+                        if !archive.isClosed {
+                            Text(appState.loc("schoolYear.archiveOpenBadge"))
+                                .font(.caption2.weight(.semibold))
+                                .foregroundStyle(AppTheme.warning)
+                        }
+                        Image(systemName: "chevron.right")
+                            .font(.caption.weight(.semibold))
                             .foregroundStyle(AppTheme.secondaryText)
                     }
-                    .listRowBackground(AppTheme.cardBackground)
-                    HStack {
-                        Text("Leistungen")
-                        Spacer()
-                        Text("\(appState.data.grades.count)")
-                            .foregroundStyle(AppTheme.secondaryText)
-                    }
-                    .listRowBackground(AppTheme.cardBackground)
+                    .padding(.vertical, 12)
+                    .padding(.horizontal, 12)
+                    .background(AppTheme.cardBackground.opacity(0.65))
+                    .clipShape(RoundedRectangle(cornerRadius: 12))
+                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(AppTheme.cardBorder.opacity(0.5)))
                 }
-
-                Section {
-                    Button("Einrichtung wiederholen", role: .destructive) {
-                        appState.resetOnboarding()
-                    }
-                    .listRowBackground(AppTheme.cardBackground)
-                }
+                .buttonStyle(.plain)
             }
-            .scrollContentBackground(.hidden)
-            .background(AppTheme.screenBackground)
-            .navigationTitle("Profil")
-            .sheet(isPresented: $showEditProfile) { EditProfileView() }
-            .sheet(isPresented: $showWeightSettings) { WeightSettingsView() }
-            .sheet(isPresented: $showNotificationSettings) { NotificationSettingsView() }
         }
+        .darkCard()
+    }
+
+    private var profileHeaderCard: some View {
+        HStack(spacing: 16) {
+            ProfileTargetIcon(size: 52)
+
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text(profileSchoolLabel)
+                        .font(.headline)
+                        .foregroundStyle(AppTheme.primaryText)
+                        .multilineTextAlignment(.leading)
+
+                    Spacer(minLength: 8)
+
+                    Button {
+                        showSchoolSelection = true
+                    } label: {
+                        Text(appState.loc("common.edit"))
+                            .font(.caption)
+                            .foregroundStyle(AppTheme.secondaryText.opacity(0.75))
+                    }
+                    .buttonStyle(.plain)
+                }
+
+                Text(appState.profile.bundesland.rawValue)
+                    .font(.subheadline)
+                    .foregroundStyle(AppTheme.secondaryText)
+
+                Text(appState.profile.schoolType.localizedLabel(language: appState.language))
+                    .font(.subheadline)
+                    .foregroundStyle(AppTheme.secondaryText)
+            }
+            Spacer()
+        }
+        .darkCard()
+    }
+
+    private var profileSchoolLabel: String {
+        let school = appState.profile.schule.trimmingCharacters(in: .whitespacesAndNewlines)
+        return school.isEmpty
+            ? appState.profile.schoolType.localizedLabel(language: appState.language)
+            : school
+    }
+
+    private var goalCard: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text(appState.loc("settings.section.goal"))
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(AppTheme.secondaryText)
+                .tracking(1.1)
+
+            HStack {
+                Text(appState.loc("settings.overallTarget"))
+                    .foregroundStyle(AppTheme.primaryText)
+                Spacer()
+                Text(appState.gradingScale.formatScoreDisplay(appState.currentGoalTarget))
+                    .font(.headline.bold())
+                    .foregroundStyle(AppTheme.scoreColor(for: appState.currentGoalTarget, scale: appState.gradingScale))
+            }
+        }
+        .darkCard()
+    }
+
+    /// A device-only Apple login must not look signed in once Supabase is configured.
+    private var showsAppleSignedInRow: Bool {
+        if GradeAimCloudConfig.isConfigured {
+            return accountManager.isCloudSession
+        }
+        return accountManager.isSignedIn
+    }
+
+    private var settingsCard: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(appState.loc("settings.section.settings"))
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(AppTheme.secondaryText)
+                .tracking(1.1)
+
+            settingsButton(appState.loc("settings.profile")) { showEditProfile = true }
+            settingsButton(appState.loc("schoolType.switchAction")) {
+                showSchoolTypeConfirmation = true
+            }
+            settingsButton(appState.loc("settings.notifications")) { showNotificationSettings = true }
+            #if DEBUG
+            settingsButton(appState.loc("tutorial.preview")) {
+                TutorialStore().resetForDebugPreview()
+            }
+            #endif
+            if showsAppleSignedInRow {
+                NavigationLink {
+                    AccountSyncHubView()
+                } label: {
+                    settingsRow(appState.loc("account.signedInWithApple"), quiet: true)
+                }
+                .buttonStyle(.plain)
+            } else {
+                SignInWithAppleButtonView(mode: .signIn, isEnabled: true) {
+                    Task { await signInWithApple() }
+                }
+                .frame(maxWidth: .infinity)
+                .frame(height: 50)
+                .padding(.horizontal, 12)
+                .accessibilityLabel(appState.loc("account.signInApple"))
+            }
+
+            HStack {
+                Text(appState.loc("settings.language"))
+                    .foregroundStyle(AppTheme.primaryText)
+                Spacer()
+                Picker("", selection: Binding(
+                    get: { appState.profile.language },
+                    set: { newValue in
+                        appState.profile.language = newValue
+                        appState.persist()
+                    }
+                )) {
+                    ForEach(AppLanguage.allCases) { language in
+                        Text(language.displayName(using: appState.language)).tag(language)
+                    }
+                }
+                .labelsHidden()
+                .tint(AppTheme.accent)
+            }
+            .padding(.vertical, 12)
+            .padding(.horizontal, 12)
+            .background(AppTheme.cardBackground.opacity(0.65))
+            .clipShape(RoundedRectangle(cornerRadius: 12))
+            .overlay(RoundedRectangle(cornerRadius: 12).stroke(AppTheme.cardBorder.opacity(0.5)))
+        }
+        .darkCard()
+    }
+
+    private var infoCard: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(appState.loc("settings.section.info"))
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(AppTheme.secondaryText)
+                .tracking(1.1)
+
+            infoRow(title: appState.loc("settings.subjects"), value: "\(appState.data.subjects.count)")
+            infoRow(title: appState.loc("settings.performances"), value: "\(appState.configuredGradeCount)")
+
+            settingsIconButton(
+                title: appState.loc("settings.rateApp"),
+                systemImage: "star.fill"
+            ) {
+                guard let url = AppStoreLinks.writeReviewURL else { return }
+                openURL(url)
+            }
+            .accessibilityLabel(appState.loc("settings.rateApp"))
+        }
+        .darkCard()
+    }
+
+    private var legalCard: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(appState.loc("settings.section.legal"))
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(AppTheme.secondaryText)
+                .tracking(1.1)
+
+            settingsButton(appState.loc("legal.privacy")) { legalDocument = .privacy }
+            settingsButton(appState.loc("legal.impressum")) { legalDocument = .impressum }
+        }
+        .darkCard()
+    }
+
+    private var resetAppCard: some View {
+        Button(role: .destructive) {
+            showResetConfirmation = true
+        } label: {
+            Text(appState.loc("settings.resetApp"))
+                .font(.subheadline.weight(.semibold))
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 12)
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(AppTheme.danger)
+        .darkCard()
+    }
+
+    private func settingsButton(_ title: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            settingsRow(title, quiet: false)
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func settingsRow(_ title: String, quiet: Bool) -> some View {
+        HStack {
+            Text(title)
+                .foregroundStyle(quiet ? AppTheme.secondaryText : AppTheme.primaryText)
+            Spacer()
+            Image(systemName: "chevron.right")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(AppTheme.secondaryText.opacity(quiet ? 0.7 : 1))
+        }
+        .padding(.vertical, 12)
+        .padding(.horizontal, 12)
+        .background(AppTheme.cardBackground.opacity(quiet ? 0.4 : 0.65))
+        .clipShape(RoundedRectangle(cornerRadius: 12))
+        .overlay(RoundedRectangle(cornerRadius: 12).stroke(AppTheme.cardBorder.opacity(0.5)))
+    }
+
+    private func signInWithApple() async {
+        do {
+            let result = try await AccountAuthService.shared.signInWithApple()
+            try await AccountSignInFlow.finishApple(
+                result,
+                accountManager: accountManager,
+                cloudSync: cloudSync,
+                appState: appState
+            )
+        } catch {
+            appleErrorMessage = AccountSignInFlow.message(for: error) { appState.loc($0) }
+        }
+    }
+
+    private func settingsIconButton(
+        title: String,
+        systemImage: String,
+        action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
+            HStack(spacing: 12) {
+                ZStack {
+                    RoundedRectangle(cornerRadius: 8)
+                        .fill(AppTheme.accent.opacity(0.2))
+                        .frame(width: 32, height: 32)
+                    Image(systemName: systemImage)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(AppTheme.accent)
+                }
+                .accessibilityHidden(true)
+
+                Text(title)
+                    .foregroundStyle(AppTheme.primaryText)
+                Spacer()
+                Image(systemName: "chevron.right")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(AppTheme.secondaryText)
+            }
+            .padding(.vertical, 12)
+            .padding(.horizontal, 12)
+            .background(AppTheme.cardBackground.opacity(0.65))
+            .clipShape(RoundedRectangle(cornerRadius: 12))
+            .overlay(RoundedRectangle(cornerRadius: 12).stroke(AppTheme.cardBorder.opacity(0.5)))
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func infoRow(title: String, value: String) -> some View {
+        HStack {
+            Text(title)
+                .foregroundStyle(AppTheme.primaryText)
+            Spacer()
+            Text(value)
+                .foregroundStyle(AppTheme.secondaryText)
+        }
+        .padding(.vertical, 12)
+        .padding(.horizontal, 12)
+        .background(AppTheme.cardBackground.opacity(0.65))
+        .clipShape(RoundedRectangle(cornerRadius: 12))
+        .overlay(RoundedRectangle(cornerRadius: 12).stroke(AppTheme.cardBorder.opacity(0.5)))
     }
 }
 
@@ -99,124 +600,33 @@ struct EditProfileView: View {
     @Environment(\.dismiss) private var dismiss
 
     @State private var bundesland: Bundesland = .bayern
-    @State private var schule = ""
-    @State private var jahrgangsstufe = "Q1"
-    @State private var schoolYear = ""
-    @State private var targetPoints = 12.0
-    @State private var personalGoal = ""
 
     var body: some View {
         NavigationStack {
-            Form {
-                Section("Gymnasium") {
-                    Picker("Bundesland", selection: $bundesland) {
-                        ForEach(Bundesland.allCases) { land in
-                            Text(land.rawValue).tag(land)
-                        }
-                    }
-                    Text(bundesland.gymnasiumModelLabel)
-                        .font(.caption)
-                        .foregroundStyle(AppTheme.secondaryText)
-                    TextField("Schule", text: $schule)
-                    Picker("Jahrgangsstufe", selection: $jahrgangsstufe) {
-                        ForEach(Bundesland.oberstufenStufen, id: \.self) { stufe in
-                            Text(stufe).tag(stufe)
-                        }
-                    }
-                    TextField("Schuljahr", text: $schoolYear)
-                }
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    Text(appState.loc("settings.state"))
+                        .font(.headline)
+                        .foregroundStyle(AppTheme.primaryText)
 
-                Section("Ziel") {
-                    VStack(alignment: .leading) {
-                        Text("Ziel: \(GradeCalculator.formatAverage(targetPoints)) Punkte")
-                        Slider(value: $targetPoints, in: 0...15, step: 0.5)
-                    }
-                    TextField("Persönliches Ziel", text: $personalGoal, axis: .vertical)
-                        .lineLimit(2...4)
+                    BundeslandSelectionGrid(selection: $bundesland)
                 }
+                .padding()
             }
-            .scrollContentBackground(.hidden)
             .background(AppTheme.screenBackground)
-            .navigationTitle("Profil bearbeiten")
+            .navigationTitle(appState.loc("settings.editProfile"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Abbrechen") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button(appState.loc("common.cancel")) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Speichern") {
-                        appState.profile = UserProfile(
-                            bundesland: bundesland,
-                            schule: schule,
-                            jahrgangsstufe: jahrgangsstufe,
-                            schoolYearLabel: schoolYear,
-                            targetPoints: targetPoints,
-                            personalGoal: personalGoal,
-                            hasCompletedOnboarding: true
-                        )
+                    Button(appState.loc("common.save")) {
+                        appState.updateBundesland(bundesland)
                         dismiss()
                     }
                 }
             }
             .onAppear {
-                let p = appState.profile
-                bundesland = p.bundesland
-                schule = p.schule
-                jahrgangsstufe = p.jahrgangsstufe
-                schoolYear = p.schoolYearLabel
-                targetPoints = p.targetPoints
-                personalGoal = p.personalGoal
-            }
-        }
-        .preferredColorScheme(.dark)
-    }
-}
-
-struct WeightSettingsView: View {
-    @Environment(AppState.self) private var appState
-    @Environment(\.dismiss) private var dismiss
-
-    var body: some View {
-        NavigationStack {
-            Form {
-                Section {
-                    Text("Gewichtungen können je nach Schule unterschiedlich sein. Passe sie an deine Situation an.")
-                        .font(.caption)
-                        .foregroundStyle(AppTheme.secondaryText)
-                }
-
-                Section("Leistungsarten") {
-                    ForEach(GradeType.allCases) { type in
-                        HStack {
-                            Text(type.rawValue)
-                            Spacer()
-                            Stepper(
-                                value: Binding(
-                                    get: { appState.weight(for: type) },
-                                    set: { appState.setWeight($0, for: type) }
-                                ),
-                                in: 0.5...5.0,
-                                step: 0.5
-                            ) {
-                                Text(String(format: "%.1f", appState.weight(for: type)))
-                                    .monospacedDigit()
-                                    .frame(width: 36)
-                            }
-                        }
-                    }
-                }
-
-                Section {
-                    Button("Auf Standard zurücksetzen") {
-                        appState.data.gradeTypeWeights = GradeType.defaultWeights
-                        appState.persist()
-                    }
-                }
-            }
-            .scrollContentBackground(.hidden)
-            .background(AppTheme.screenBackground)
-            .navigationTitle("Gewichtungen")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button("Fertig") { dismiss() } }
+                bundesland = appState.profile.bundesland
             }
         }
         .preferredColorScheme(.dark)
@@ -227,68 +637,185 @@ struct NotificationSettingsView: View {
     @Environment(AppState.self) private var appState
     @Environment(\.dismiss) private var dismiss
     @State private var settings: NotificationSettings = .default
+    @State private var eveningTime = Calendar.current.date(from: DateComponents(hour: 20, minute: 0)) ?? Date()
 
     var body: some View {
         NavigationStack {
-            Form {
-                Section {
-                    Toggle("Benachrichtigungen aktivieren", isOn: $settings.globalEnabled)
+            ScrollView {
+                VStack(spacing: 14) {
+                    settingsToggleCard(title: appState.loc("settings.enableNotifications"), isOn: $settings.globalEnabled)
                         .onChange(of: settings.globalEnabled) { _, enabled in
                             if enabled { Task { _ = await SmartNotificationService.requestPermission() } }
                         }
-                    Toggle("KI-Erinnerungen", isOn: $settings.aiEnabled)
-                }
 
-                if settings.globalEnabled {
-                    Section("Zeitpunkt") {
-                        Toggle("Am Vorabend (20 Uhr)", isOn: $settings.remindEveningBefore)
-                        Toggle("Am Morgen des Tages (7:30 Uhr)", isOn: $settings.remindMorningOf)
-                        Stepper("\(settings.daysBeforeLesson) Tag(e) vor Prüfungen", value: $settings.daysBeforeLesson, in: 1...5)
-                    }
-
-                    Section("Prüfungstypen") {
-                        Toggle("Tests", isOn: $settings.notifyForTests)
-                        Toggle("Klausuren", isOn: $settings.notifyForKlausuren)
-                        Toggle("Sonstige Prüfungen", isOn: $settings.notifyForOtherExams)
-                    }
-
-                    Section("Motivationsstil") {
-                        Picker("Stil", selection: $settings.motivationStyle) {
-                            ForEach(MotivationStyle.allCases) { style in
-                                Text(style.rawValue).tag(style)
-                            }
-                        }
-                    }
-
-                    Section("Benachrichtigungen pro Fach") {
-                        ForEach(appState.data.subjects) { subject in
-                            Toggle(subject.name, isOn: Binding(
-                                get: { subject.notificationsEnabled },
-                                set: { newValue in
-                                    var updated = subject
-                                    updated.notificationsEnabled = newValue
-                                    appState.updateSubject(updated)
-                                }
-                            ))
-                        }
+                    if settings.globalEnabled {
+                        timingCard
+                        perSubjectCard
                     }
                 }
+                .padding(12)
             }
-            .scrollContentBackground(.hidden)
-            .background(DS.bg)
-            .navigationTitle("Erinnerungen")
+            .background(AppTheme.screenBackground)
+            .navigationTitle(appState.loc("settings.notificationsTitle"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Abbrechen") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button(appState.loc("common.cancel")) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Speichern") {
+                    Button(appState.loc("common.save")) {
+                        syncEveningTimeToSettings()
                         appState.notificationSettings = settings
                         dismiss()
                     }
                 }
             }
-            .onAppear { settings = appState.notificationSettings }
+            .onAppear {
+                settings = appState.notificationSettings
+                eveningTime = eveningDate(from: settings)
+            }
         }
         .preferredColorScheme(.dark)
+    }
+
+    private var timingCard: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            sectionTitle(appState.loc("settings.timing"))
+            settingsToggleRow(title: appState.loc("settings.eveningBefore"), isOn: $settings.remindEveningBefore)
+
+            if settings.remindEveningBefore {
+                daysBeforeRow
+
+                HStack {
+                    Text(appState.loc("settings.eveningTime"))
+                        .foregroundStyle(AppTheme.primaryText)
+                    Spacer()
+                    DatePicker(
+                        "",
+                        selection: $eveningTime,
+                        displayedComponents: .hourAndMinute
+                    )
+                    .labelsHidden()
+                    .colorScheme(.dark)
+                }
+                .padding(.vertical, 10)
+                .padding(.horizontal, 12)
+                .background(AppTheme.cardBackground.opacity(0.65))
+                .clipShape(RoundedRectangle(cornerRadius: 12))
+                .overlay(RoundedRectangle(cornerRadius: 12).stroke(AppTheme.cardBorder.opacity(0.5)))
+            }
+        }
+        .darkCard()
+    }
+
+    private var daysBeforeRow: some View {
+        HStack {
+            Text(appState.loc("settings.daysBefore"))
+                .foregroundStyle(AppTheme.primaryText)
+            Spacer()
+            HStack(spacing: 0) {
+                stepperButton(systemName: "minus") {
+                    settings.daysBeforeEvent = max(1, settings.daysBeforeEvent - 1)
+                }
+                Text("\(settings.daysBeforeEvent)")
+                    .font(.headline.bold())
+                    .foregroundStyle(AppTheme.primaryText)
+                    .frame(minWidth: 36)
+                stepperButton(systemName: "plus") {
+                    settings.daysBeforeEvent = min(14, settings.daysBeforeEvent + 1)
+                }
+            }
+            .padding(3)
+            .background(Color.white.opacity(0.08))
+            .clipShape(RoundedRectangle(cornerRadius: 10))
+            .overlay(RoundedRectangle(cornerRadius: 10).stroke(AppTheme.cardBorder, lineWidth: 1))
+        }
+        .padding(.vertical, 10)
+        .padding(.horizontal, 12)
+        .background(AppTheme.cardBackground.opacity(0.65))
+        .clipShape(RoundedRectangle(cornerRadius: 12))
+        .overlay(RoundedRectangle(cornerRadius: 12).stroke(AppTheme.cardBorder.opacity(0.5)))
+    }
+
+    private func stepperButton(systemName: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: systemName)
+                .font(.caption.weight(.bold))
+                .foregroundStyle(AppTheme.primaryText)
+                .frame(width: 32, height: 28)
+                .background(Color.white.opacity(0.12))
+                .clipShape(RoundedRectangle(cornerRadius: 7))
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func eveningDate(from settings: NotificationSettings) -> Date {
+        Calendar.current.date(
+            from: DateComponents(hour: settings.eveningBeforeHour, minute: settings.eveningBeforeMinute)
+        ) ?? Date()
+    }
+
+    private func syncEveningTimeToSettings() {
+        let components = Calendar.current.dateComponents([.hour, .minute], from: eveningTime)
+        settings.eveningBeforeHour = components.hour ?? 20
+        settings.eveningBeforeMinute = components.minute ?? 0
+    }
+
+    private var perSubjectCard: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            sectionTitle(appState.loc("settings.perSubject"))
+            ForEach(appState.data.subjects) { subject in
+                settingsToggleRow(
+                    title: subject.name,
+                    isOn: Binding(
+                        get: { subject.notificationsEnabled },
+                        set: { newValue in
+                            var updated = subject
+                            updated.notificationsEnabled = newValue
+                            appState.updateSubject(updated)
+                        }
+                    )
+                )
+            }
+        }
+        .darkCard()
+    }
+
+    private func sectionTitle(_ title: String) -> some View {
+        Text(title)
+            .font(.caption.weight(.semibold))
+            .foregroundStyle(AppTheme.secondaryText)
+            .tracking(1.1)
+    }
+
+    private func settingsToggleCard(title: String, isOn: Binding<Bool>) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            settingsToggleRow(title: title, isOn: isOn)
+        }
+        .darkCard()
+    }
+
+    private func settingsToggleRow(title: String, isOn: Binding<Bool>) -> some View {
+        Button {
+            isOn.wrappedValue.toggle()
+        } label: {
+            HStack {
+                Text(title)
+                    .foregroundStyle(AppTheme.primaryText)
+                Spacer()
+                ZStack {
+                    RoundedRectangle(cornerRadius: 8)
+                        .fill(isOn.wrappedValue ? AppTheme.accent.opacity(0.22) : Color.white.opacity(0.06))
+                        .frame(width: 28, height: 28)
+                    Image(systemName: isOn.wrappedValue ? "checkmark" : "")
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(isOn.wrappedValue ? AppTheme.accent : .clear)
+                }
+            }
+            .padding(.vertical, 10)
+            .padding(.horizontal, 12)
+            .background(AppTheme.cardBackground.opacity(0.65))
+            .clipShape(RoundedRectangle(cornerRadius: 12))
+            .overlay(RoundedRectangle(cornerRadius: 12).stroke(AppTheme.cardBorder.opacity(0.5)))
+        }
+        .buttonStyle(.plain)
     }
 }

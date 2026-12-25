@@ -1,0 +1,6 @@
+{
+  "sweetpad.build.scheme": "SchulNoten",
+  "sweetpad.build.configuration": "Debug",
+  "sweetpad.build.destination": "platform=iOS Simulator,name=iPhone 17",
+  "sweetpad.workspacePath": "SchulNoten.xcodeproj"
+}

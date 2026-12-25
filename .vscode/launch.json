@@ -1,0 +1,12 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "sweetpad-lldb",
+      "request": "launch",
+      "name": "SchulNoten (iPhone 17)",
+      "scheme": "SchulNoten",
+      "destination": "platform=iOS Simulator,name=iPhone 17"
+    }
+  ]
+}

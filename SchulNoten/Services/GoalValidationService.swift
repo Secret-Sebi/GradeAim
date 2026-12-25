@@ -45,8 +45,7 @@ enum GoalValidationService {
         }
 
         let projected = subjectTargets.map(\.1).reduce(0, +) / Double(subjectTargets.count)
-        let gap = overallTarget - projected
-        let isAchievable = projected >= overallTarget - 0.05
+        let isAchievable = GradeCalculator.isGoalReached(current: projected, target: overallTarget)
 
         var message: String
         var suggestions: [GoalSuggestion] = []
@@ -68,7 +67,7 @@ enum GoalValidationService {
         }
 
         let bestCase = computeRealisticBestCase(subjects: subjects, grades: grades, weights: weights)
-        let unreachable = bestCase.map { $0 < overallTarget - 0.05 } ?? false
+        let unreachable = bestCase.map { !GradeCalculator.isGoalReachable(maxAchievable: $0, target: overallTarget) } ?? false
 
         return GoalValidationResult(
             projectedOverall: projected,
@@ -93,7 +92,6 @@ enum GoalValidationService {
 
         return subjects.compactMap { subject -> GoalSuggestion? in
             let current = subject.targetPoints ?? overallTarget
-            let avg = GradeCalculator.subjectAverage(subjectId: subject.id, grades: grades, weights: weights)
             let boost = min(needed * 2, 3.0)
             let suggested = min(current + boost, 15)
             guard suggested > current + 0.05 else { return nil }
@@ -122,14 +120,22 @@ enum GoalValidationService {
         }
         guard !averages.isEmpty else { return nil }
 
-        let improved = subjects.enumerated().map { index, subject -> Double in
+        let improved = subjects.map { subject -> Double in
+            let subjectGrades = grades.filter { $0.subjectId == subject.id }
             let current = GradeCalculator.subjectAverage(subjectId: subject.id, grades: grades, weights: weights)
                 ?? subject.targetPoints
-                ?? averages[index]
-            let remaining = GradeCalculator.totalFutureCount(subject.plannedPerformances)
+                ?? 12
+
+            var remaining = 0
+            if subject.gradingRule == .standard && !GradeCalculator.hasKlausur(subject: subject, halbjahr: 1, grades: grades) {
+                remaining += 1
+            }
+            let smallCount = GradeCalculator.smallGrades(subject: subject, halbjahr: 1, grades: grades).count
+            remaining += max(0, 2 - smallCount)
+
             guard remaining > 0 else { return current }
             let result = GradeCalculator.requiredFutureAverage(
-                currentGrades: grades.filter { $0.subjectId == subject.id },
+                currentGrades: subjectGrades,
                 weights: weights,
                 targetAverage: 15,
                 remainingCount: remaining

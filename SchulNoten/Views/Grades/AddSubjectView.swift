@@ -4,96 +4,101 @@ struct AddSubjectView: View {
     @Environment(AppState.self) private var appState
     @Environment(\.dismiss) private var dismiss
 
-    var editingSubject: Subject?
-
     @State private var name = ""
-    @State private var colorHex = Subject.randomColorHex()
-    @State private var targetPoints: Double = 12
-    @State private var hasTarget = false
-    @State private var plannedPerformances: [PlannedPerformance] = Subject.defaultPlannedPerformances()
 
-    private var isEditing: Bool { editingSubject != nil }
+    private var existingSubjectNames: Set<String> {
+        Set(appState.data.subjects.map { Subject.normalizedName($0.name) })
+    }
+
+    private var filteredSuggestions: [String] {
+        Subject.suggestedNames.filter { suggestion in
+            let key = Subject.normalizedName(suggestion)
+            guard !existingSubjectNames.contains(key) else { return false }
+            if name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return true }
+            return suggestion.localizedCaseInsensitiveContains(name)
+        }
+    }
+
+    private var trimmedName: String {
+        name.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    private var canSave: Bool {
+        guard !trimmedName.isEmpty else { return false }
+        return !existingSubjectNames.contains(Subject.normalizedName(trimmedName))
+    }
 
     var body: some View {
         NavigationStack {
-            Form {
-                Section("Fach") {
-                    TextField("Name", text: $name)
-                    LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 6), spacing: 12) {
-                        ForEach(Subject.presetColors, id: \.self) { hex in
-                            Circle()
-                                .fill(Color(hex: hex) ?? .blue)
-                                .frame(width: 32, height: 32)
-                                .overlay {
-                                    if colorHex == hex {
-                                        Image(systemName: "checkmark").font(.caption.bold()).foregroundStyle(.white)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    Text(appState.loc("home.whichSubject"))
+                        .font(.headline)
+                        .foregroundStyle(AppTheme.primaryText)
+
+                    TextField(appState.loc("timetable.subjectName"), text: $name)
+                        .textInputAutocapitalization(.words)
+                        .autocorrectionDisabled()
+                        .submitLabel(.done)
+                        .onSubmit {
+                            if canSave { save(named: trimmedName) }
+                        }
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 12)
+                        .background(AppTheme.cardBackground)
+                        .clipShape(RoundedRectangle(cornerRadius: 12))
+                        .overlay(RoundedRectangle(cornerRadius: 12).stroke(AppTheme.cardBorder))
+
+                    if !filteredSuggestions.isEmpty {
+                        VStack(spacing: 8) {
+                            ForEach(filteredSuggestions, id: \.self) { suggestion in
+                                Button {
+                                    save(named: suggestion)
+                                } label: {
+                                    HStack {
+                                        Text(suggestion)
+                                            .font(.subheadline.weight(.medium))
+                                            .foregroundStyle(AppTheme.primaryText)
+                                        Spacer()
                                     }
+                                    .padding(.horizontal, 12)
+                                    .padding(.vertical, 12)
+                                    .background(AppTheme.cardBackground)
+                                    .clipShape(RoundedRectangle(cornerRadius: 12))
+                                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(AppTheme.cardBorder))
                                 }
-                                .onTapGesture { colorHex = hex }
+                                .buttonStyle(.plain)
+                            }
                         }
                     }
-                }
 
-                Section("Fachziel") {
-                    Toggle("Eigenes Fachziel", isOn: $hasTarget)
-                    if hasTarget {
-                        VStack(alignment: .leading) {
-                            Text("Ziel: \(GradeCalculator.formatAverage(targetPoints)) Punkte")
-                            Slider(value: $targetPoints, in: 0...15, step: 0.5)
-                        }
+                    if !trimmedName.isEmpty && existingSubjectNames.contains(Subject.normalizedName(trimmedName)) {
+                        Text(appState.loc("home.subjectExists"))
+                            .font(.caption)
+                            .foregroundStyle(AppTheme.danger)
                     }
                 }
-
-                Section("Geplante Leistungen") {
-                    ForEach($plannedPerformances) { $planned in
-                        Stepper("\(planned.type.rawValue): \(planned.count)", value: $planned.count, in: 0...10)
-                    }
-                }
+                .padding()
             }
-            .scrollContentBackground(.hidden)
             .background(AppTheme.screenBackground)
-            .navigationTitle(isEditing ? "Fach bearbeiten" : "Fach hinzufügen")
+            .navigationTitle(appState.loc("home.addSubjectTitle"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Abbrechen") { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Speichern") { save() }
-                        .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty)
-                }
-            }
-            .onAppear {
-                if let subject = editingSubject {
-                    name = subject.name
-                    colorHex = subject.colorHex
-                    plannedPerformances = subject.plannedPerformances
-                    if let target = subject.targetPoints {
-                        hasTarget = true
-                        targetPoints = target
-                    }
-                }
+                ToolbarItem(placement: .cancellationAction) { Button(appState.loc("common.cancel")) { dismiss() } }
             }
         }
         .preferredColorScheme(.dark)
     }
 
-    private func save() {
-        let trimmed = name.trimmingCharacters(in: .whitespaces)
+    private func save(named trimmed: String) {
         guard !trimmed.isEmpty else { return }
+        guard !existingSubjectNames.contains(Subject.normalizedName(trimmed)) else { return }
 
-        if var existing = editingSubject {
-            existing.name = trimmed
-            existing.colorHex = colorHex
-            existing.plannedPerformances = plannedPerformances
-            existing.targetPoints = hasTarget ? targetPoints : nil
-            appState.updateSubject(existing)
-        } else {
-            appState.addSubject(Subject(
-                name: trimmed,
-                colorHex: colorHex,
-                targetPoints: hasTarget ? targetPoints : nil,
-                plannedPerformances: plannedPerformances
-            ))
-        }
+        let subject = Subject(
+            name: trimmed,
+            plannedPerformances: Subject.defaultPlannedPerformances(for: trimmed)
+        )
+        appState.addSubject(subject)
         dismiss()
     }
 }

@@ -18,6 +18,32 @@ enum GradeType: String, Codable, CaseIterable, Identifiable {
         case .sonstige: return 1.0
         }
     }
+
+    func localizedName(language: AppLanguage) -> String {
+        switch self {
+        case .klausur: return LocalizationCatalog.localized("gradeType.klausur", language: language)
+        case .test: return LocalizationCatalog.localized("gradeType.test", language: language)
+        case .referat: return LocalizationCatalog.localized("gradeType.referat", language: language)
+        case .muendlich: return LocalizationCatalog.localized("gradeType.muendlich", language: language)
+        case .sonstige: return LocalizationCatalog.localized("gradeType.sonstige", language: language)
+        }
+    }
+
+    static func weightSettingsCases(for mode: AppMode) -> [GradeType] {
+        switch mode {
+        case .abitur:
+            return [.klausur, .test]
+        case .regular:
+            return []
+        }
+    }
+
+    func weightSettingsLabel(language: AppLanguage, mode: AppMode) -> String {
+        if mode == .abitur && self == .test {
+            return LocalizationCatalog.localized("subject.smallPerformances", language: language)
+        }
+        return localizedName(language: language)
+    }
 }
 
 struct PlannedPerformance: Identifiable, Codable, Equatable {

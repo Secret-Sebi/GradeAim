@@ -3,13 +3,13 @@ import SwiftUI
 struct GradesListView: View {
     @Environment(AppState.self) private var appState
     @State private var showAddSubject = false
-    @State private var showAddGrade = false
     @State private var showZeugnisScan = false
+    @State private var warningSubject: Subject?
 
     var body: some View {
         NavigationStack {
             List {
-                Section("Fächer") {
+                Section(appState.loc("settings.subjects")) {
                     ForEach(appState.data.subjects) { subject in
                         NavigationLink {
                             SubjectDetailView(subject: subject)
@@ -17,16 +17,19 @@ struct GradesListView: View {
                             SubjectRow(
                                 subject: subject,
                                 average: appState.subjectAverage(for: subject),
-                                showTarget: true,
-                                target: subject.targetPoints ?? appState.profile.targetPoints
+                                target: appState.subjectTarget(for: subject),
+                                showWarning: !appState.isSubjectGoalReachable(subject),
+                                onWarningTap: { warningSubject = subject }
                             )
                         }
                         .listRowBackground(AppTheme.cardBackground)
+                        .listRowSeparator(.hidden)
+                        .listRowInsets(EdgeInsets(top: 4, leading: 12, bottom: 4, trailing: 12))
                     }
                     .onDelete(perform: deleteSubjects)
                 }
 
-                Section("Alle Leistungen") {
+                Section(appState.loc("settings.performances")) {
                     ForEach(sortedGrades) { grade in
                         if let subject = appState.data.subjects.first(where: { $0.id == grade.subjectId }) {
                             NavigationLink {
@@ -42,7 +45,7 @@ struct GradesListView: View {
             }
             .scrollContentBackground(.hidden)
             .background(AppTheme.screenBackground)
-            .navigationTitle("Noten")
+            .navigationTitle(appState.loc("grades.title"))
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button { showAddSubject = true } label: {
@@ -50,25 +53,34 @@ struct GradesListView: View {
                     }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
-                    HStack {
-                        Button { showZeugnisScan = true } label: {
-                            Image(systemName: "doc.text.viewfinder")
-                        }
-                        Button { showAddGrade = true } label: {
-                            Image(systemName: "plus")
-                        }
-                        .disabled(appState.data.subjects.isEmpty)
+                    Button { showZeugnisScan = true } label: {
+                        Image(systemName: "doc.text.viewfinder")
                     }
                 }
             }
             .sheet(isPresented: $showAddSubject) { AddSubjectView() }
-            .sheet(isPresented: $showAddGrade) { AddGradeView() }
             .sheet(isPresented: $showZeugnisScan) { ReportCardScanView() }
+            .alert(
+                warningSubject?.name ?? appState.loc("home.subject"),
+                isPresented: Binding(
+                    get: { warningSubject != nil },
+                    set: { if !$0 { warningSubject = nil } }
+                )
+            ) {
+                Button(appState.loc("common.ok"), role: .cancel) { warningSubject = nil }
+            } message: {
+                if let subject = warningSubject {
+                    let target = appState.subjectTarget(for: subject)
+                    Text(appState.loc("home.goalUnreachable", GradeCalculator.formatAverage(target)))
+                }
+            }
         }
     }
 
     private var sortedGrades: [Grade] {
-        appState.data.grades.sorted { $0.date > $1.date }
+        appState.data.grades
+            .filter { ($0.halbjahr ?? appState.data.currentHalbjahr) == appState.data.currentHalbjahr }
+            .sorted { $0.date > $1.date }
     }
 
     private func deleteSubjects(at offsets: IndexSet) {
@@ -82,6 +94,7 @@ struct GradesListView: View {
 }
 
 struct GradeRow: View {
+    @Environment(AppState.self) private var appState
     let grade: Grade
     let subject: Subject
 
@@ -93,7 +106,7 @@ struct GradeRow: View {
                     .font(.subheadline.weight(.medium))
                     .foregroundStyle(AppTheme.primaryText)
                 HStack(spacing: 6) {
-                    Text(grade.type.rawValue)
+                    Text(grade.customTitle?.isEmpty == false ? grade.customTitle! : grade.type.localizedName(language: appState.language))
                     Text("·")
                     Text(grade.date, style: .date)
                 }
@@ -101,7 +114,17 @@ struct GradeRow: View {
                 .foregroundStyle(AppTheme.secondaryText)
             }
             Spacer()
-            PointBadge(points: grade.points)
+            if let points = grade.points {
+                PointBadge(points: points)
+            } else {
+                Text("–")
+                    .font(.headline.bold())
+                    .foregroundStyle(AppTheme.secondaryText)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 6)
+                    .background(Color.white.opacity(0.06))
+                    .clipShape(RoundedRectangle(cornerRadius: 8))
+            }
         }
     }
 }

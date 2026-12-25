@@ -1,0 +1,8 @@
+// Base configuration for the SchulNoten (GradeAim) target.
+// Copy Config/Secrets.xcconfig.example → Config/Secrets.xcconfig (gitignored) and add real Supabase values.
+// The include must come LAST so Secrets overrides the placeholders below.
+
+GRADEAIM_SUPABASE_URL = https:/$()/YOUR_PROJECT.supabase.co
+GRADEAIM_SUPABASE_ANON_KEY = YOUR_SUPABASE_ANON_KEY
+
+#include? "Secrets.xcconfig"

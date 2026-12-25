@@ -1,0 +1,4 @@
+# Minimale CLI-Konfiguration für `supabase db push` (Remote-Projekt via `supabase link`).
+
+[db]
+major_version = 15

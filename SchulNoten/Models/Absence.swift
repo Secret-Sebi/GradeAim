@@ -8,6 +8,7 @@ struct AbsenceRecord: Identifiable, Codable, Equatable {
     var reason: String
     var hasAttest: Bool
     var attestFileName: String?
+    var syncUpdatedAt: Date?
 
     init(
         id: UUID = UUID(),
@@ -36,7 +37,7 @@ struct AbsenceSummary {
 enum AbsenceCalculator {
     static func summary(for records: [AbsenceRecord]) -> AbsenceSummary {
         let days = records.filter(\.isFullDay).count
-        let hours = records.reduce(0) { $0 + ($1.isFullDay ? 6 : $1.missedHours) }
+        let hours = records.filter { !$0.isFullDay }.reduce(0) { $0 + $1.missedHours }
         return AbsenceSummary(missedDays: days, missedHours: hours)
     }
 }

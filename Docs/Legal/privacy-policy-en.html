@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy Policy – GradeAim</title>
+  <style>
+    :root { color-scheme: light dark; --text: #1a1a1a; --muted: #555; --bg: #fff; --border: #e5e5e5; --link: #0066cc; }
+    @media (prefers-color-scheme: dark) {
+      :root { --text: #f2f2f2; --muted: #aaa; --bg: #111; --border: #333; --link: #6eb6ff; }
+    }
+    * { box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; line-height: 1.6; color: var(--text); background: var(--bg); margin: 0; padding: 0; }
+    main { max-width: 720px; margin: 0 auto; padding: 2rem 1.25rem 3rem; }
+    h1 { font-size: 1.75rem; margin: 0 0 0.25rem; }
+    .meta { color: var(--muted); font-size: 0.95rem; margin-bottom: 2rem; }
+    h2 { font-size: 1.15rem; margin: 2rem 0 0.75rem; border-top: 1px solid var(--border); padding-top: 1.25rem; }
+    h2:first-of-type { border-top: none; padding-top: 0; margin-top: 0; }
+    h3 { font-size: 1rem; margin: 1.25rem 0 0.5rem; }
+    p, li { margin: 0.5rem 0; }
+    ul { padding-left: 1.25rem; }
+    a { color: var(--link); }
+    table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.95rem; }
+    th, td { border: 1px solid var(--border); padding: 0.5rem 0.75rem; text-align: left; vertical-align: top; }
+    th { background: rgba(127,127,127,0.08); }
+    footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.9rem; }
+    .lang { margin-bottom: 1rem; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+<main>
+  <p class="lang"><a href="privacy-policy.html">Deutsche Version</a> · <a href="support-en.html">Support</a></p>
+  <h1>Privacy Policy for GradeAim</h1>
+  <p class="meta"><strong>Last updated:</strong> 1 September 2026 &middot; iOS app GradeAim</p>
+
+  <h2>1. Controller / Operator</h2>
+  <p>
+    <strong>Jan Khudaida</strong><br>
+    Georg-Kerschensteiner-Straße 16<br>
+    81829 Munich<br>
+    Germany<br>
+    Email: <a href="mailto:jan.khairi@icloud.com">jan.khairi@icloud.com</a>
+  </p>
+  <p>Jan Khudaida is the operator and controller of GradeAim. There is no company or other legal entity behind the app.</p>
+  <p><strong>Contact for privacy inquiries:</strong> <a href="mailto:jan.khairi@icloud.com">jan.khairi@icloud.com</a></p>
+
+  <h2>2. Overview</h2>
+  <p>GradeAim is a free iOS app for managing school grades. No advertising, no in-app purchases, no user account, no registration, no login.</p>
+  <p>No analytics, tracking, advertising, or crash-reporting services. No automatic transmission of user data to the operator.</p>
+  <p>No server, backend, CloudKit, or iCloud sync operated by the developer.</p>
+
+  <h2>3. What data is processed?</h2>
+  <h3>a) Data you enter voluntarily (local, not sent to the operator)</h3>
+  <ul>
+    <li>Grades and performance data</li>
+    <li>Subjects, courses, weightings</li>
+    <li>School and profile details</li>
+    <li>Calendar events, absences, timetable</li>
+    <li>A-level exam data</li>
+    <li>Notification settings</li>
+  </ul>
+  <p>May be personal data depending on content. The operator does not receive it.</p>
+
+  <h3>b) Data processed on the device</h3>
+  <ul>
+    <li>Local file <code>schulnoten_data.json</code></li>
+    <li>Widget data in app group <code>group.com.schulnoten.shared</code> (same device only)</li>
+    <li>Optional local notifications</li>
+    <li>Temporary camera processing for QR import</li>
+    <li>Temporary photo processing for report card OCR (Apple Vision, on device)</li>
+  </ul>
+
+  <h3>c) No collection by the operator</h3>
+  <p>No Firebase, Google Analytics, Sentry, Crashlytics, tracking, or ad profiles.</p>
+
+  <h2>4. No user account</h2>
+  <p>No registration, login, or password. The app works without an account.</p>
+
+  <h2>5. Purposes</h2>
+  <ul>
+    <li>App features (grades, calendar, timetable, A-level, widget)</li>
+    <li>Local reminders (optional)</li>
+    <li>Report card import via photo (on-device OCR)</li>
+    <li>Device-to-device transfer at your request</li>
+  </ul>
+  <p><strong>Legal bases (GDPR):</strong> Art. 6(1)(b) and Art. 6(1)(a) GDPR.</p>
+
+  <h2>6. QR code transfer</h2>
+  <p>Under “Sync data” you can transfer data between iPhones. No operator servers.</p>
+  <table>
+    <tr><th>Mode</th><th>Function</th></tr>
+    <tr><td><strong>Inline</strong></td><td>Encrypted data in QR code (<code>GAIM1:</code>), camera scan</td></tr>
+    <tr><td><strong>Peer</strong></td><td>QR + MultipeerConnectivity on local network (Bonjour <code>gradeaimsync</code>)</td></tr>
+  </table>
+  <p>Encryption: AES-256-GCM (CryptoKit). Transfer only when you start it.</p>
+
+  <h2>7. iOS permissions</h2>
+  <table>
+    <tr><th>Permission</th><th>Purpose</th></tr>
+    <tr><td>Camera</td><td>Scan QR code</td></tr>
+    <tr><td>Photos</td><td>Select report card images</td></tr>
+    <tr><td>Local Network</td><td>Peer sync</td></tr>
+    <tr><td>Notifications</td><td>Local reminders</td></tr>
+  </table>
+
+  <h2>8. Retention and deletion</h2>
+  <p>Data stays on device until deleted in app (“Reset app”) or uninstall.</p>
+
+  <h2>9. Sharing with third parties</h2>
+  <p>The operator does not share app content. Apple operates the platform under its own privacy policy. No third-party analytics or ad SDKs.</p>
+
+  <h2>10. Minors</h2>
+  <p>May be used by students including minors. Guardians should supervise use.</p>
+
+  <h2>11. Your rights (GDPR)</h2>
+  <p>Access, rectification, erasure, restriction, objection, portability.</p>
+  <p><strong>Contact:</strong> <a href="mailto:jan.khairi@icloud.com">jan.khairi@icloud.com</a></p>
+
+  <h2>12. Changes</h2>
+  <p>Updated versions are available in the app under <strong>More → Legal</strong>.</p>
+
+  <h2>13. No advertising</h2>
+  <p>No advertising is currently integrated.</p>
+
+  <footer>
+    GradeAim &middot; <a href="support-en.html">Support</a> &middot; <a href="mailto:jan.khairi@icloud.com">jan.khairi@icloud.com</a>
+  </footer>
+</main>
+</body>
+</html>

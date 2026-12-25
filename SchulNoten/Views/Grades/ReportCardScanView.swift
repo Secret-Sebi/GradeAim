@@ -8,48 +8,55 @@ struct ReportCardScanView: View {
     @State private var selectedPhoto: PhotosPickerItem?
     @State private var isProcessing = false
     @State private var scanResult: ZeugnisScanResult?
+    @State private var scanButtonTitle = ""
+    @State private var scanIntroTitle = ""
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: DS.spacingM) {
-                    Text("Halbjahreszeugnis fotografieren. Die App erkennt Fächer und Punkte – du bestätigst vor dem Speichern.")
+                    Text(scanIntroTitle.isEmpty ? appState.loc("onboarding.scanReport") : scanIntroTitle)
                         .font(.subheadline)
                         .foregroundStyle(DS.textSecondary)
 
                     PhotosPicker(selection: $selectedPhoto, matching: .images) {
-                        Label("Zeugnis scannen", systemImage: "doc.text.viewfinder")
+                        Label(scanButtonTitle, systemImage: "doc.text.viewfinder")
                             .frame(maxWidth: .infinity)
                             .padding()
                             .background(DS.accent.opacity(0.15))
                             .clipShape(RoundedRectangle(cornerRadius: DS.radiusM))
                     }
+                    .disabled(scanButtonTitle.isEmpty)
                     .onChange(of: selectedPhoto) { _, item in
                         Task { await process(item) }
                     }
 
-                    if isProcessing { ProgressView("Analysiere Zeugnis…") }
+                    if isProcessing { ProgressView(appState.loc("onboarding.scanReportButton")) }
 
                     if let result = scanResult {
                         if let label = result.detectedHalbjahrLabel {
-                            Text("Erkanntes Halbjahr: \(label)")
+                            Text(appState.loc("onboarding.detectedHalbjahr", label))
                                 .font(.subheadline.weight(.semibold))
                                 .foregroundStyle(DS.accent)
                         }
 
                         previewTable(result)
 
-                        Button("Noten übernehmen") { confirmImport() }
+                        Button(appState.loc("onboarding.importGrades")) { confirmImport() }
                             .buttonStyle(DSPrimaryButton())
                     }
                 }
                 .padding()
             }
             .background(DS.bg)
-            .navigationTitle("Zeugnis scannen")
+            .navigationTitle(appState.loc("onboarding.scanReportTitle"))
             .navigationBarTitleDisplayMode(.inline)
+            .onAppear {
+                scanIntroTitle = appState.loc("onboarding.scanReport")
+                scanButtonTitle = appState.loc("onboarding.scanReportButton")
+            }
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Schließen") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button(appState.loc("common.close")) { dismiss() } }
             }
         }
         .preferredColorScheme(.dark)
@@ -58,9 +65,9 @@ struct ReportCardScanView: View {
     private func previewTable(_ result: ZeugnisScanResult) -> some View {
         VStack(spacing: 0) {
             HStack {
-                Text("Fach").frame(maxWidth: .infinity, alignment: .leading)
-                Text("Punkte").frame(width: 60)
-                Text("HJ").frame(width: 50)
+                Text(appState.loc("onboarding.subjectColumn")).frame(maxWidth: .infinity, alignment: .leading)
+                Text(appState.loc("onboarding.pointsColumn")).frame(width: 60)
+                Text(appState.loc("onboarding.halbjahrColumn")).frame(width: 50)
             }
             .font(.caption.weight(.semibold))
             .foregroundStyle(DS.textSecondary)
@@ -72,7 +79,7 @@ struct ReportCardScanView: View {
                     VStack(alignment: .leading) {
                         Text(row.subjectName).foregroundStyle(DS.textPrimary)
                         if row.confidence == .low {
-                            Text("Unsicher").font(.caption2).foregroundStyle(AppTheme.warning)
+                            Text(appState.loc("onboarding.uncertain")).font(.caption2).foregroundStyle(AppTheme.warning)
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -88,7 +95,7 @@ struct ReportCardScanView: View {
                         ),
                         in: 0...15
                     ) {
-                        Text("\(scanResult?.rows[index].points ?? 0) Pkt.")
+                        Text(appState.loc("onboarding.pointsShort", scanResult?.rows[index].points ?? 0))
                     }
                     .frame(width: 80)
 

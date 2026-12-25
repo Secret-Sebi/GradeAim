@@ -73,54 +73,6 @@ enum DocumentScanService {
         return ZeugnisScanResult(rows: rows, detectedHalbjahrLabel: halbjahrLabel)
     }
 
-    // MARK: - Prüfungsplan
-
-    static func parseExamPlan(lines: [String], subjects: [Subject]) -> ExamPlanScanResult {
-        var rows: [ScannedExamRow] = []
-        let knownNames = subjects.map(\.name) + Subject.presetNames
-        let cal = Calendar.current
-
-        for line in lines {
-            let lower = line.lowercased()
-            let kind: CalendarEventKind? = {
-                if lower.contains("klausur") { return .klausur }
-                if lower.contains("test") { return .test }
-                if lower.contains("prüfung") || lower.contains("pruefung") { return .pruefung }
-                if lower.contains("referat") { return .referat }
-                return nil
-            }()
-            guard kind != nil || lower.contains("arbeit") else { continue }
-
-            let subjectName = knownNames.first { line.localizedCaseInsensitiveContains($0) }
-            let matched = subjects.first { s in
-                guard let subjectName else { return false }
-                return s.name.localizedCaseInsensitiveContains(subjectName)
-            }
-            let date = parseGermanDate(from: line, calendar: cal)
-            let time = parseTime(from: line)
-            var finalDate = date ?? Date()
-            if let time {
-                finalDate = cal.date(bySettingHour: time.hour, minute: time.minute, second: 0, of: finalDate) ?? finalDate
-            }
-
-            let eventKind = kind ?? .sonstiges
-            let title = [matched?.name ?? subjectName, eventKind.rawValue].compactMap { $0 }.joined(separator: " ")
-
-            rows.append(ScannedExamRow(
-                title: title.isEmpty ? line : title,
-                subjectName: matched?.name ?? subjectName ?? "Unbekannt",
-                matchedSubjectId: matched?.id,
-                date: date != nil ? finalDate : nil,
-                kind: eventKind,
-                colorHex: matched?.colorHex ?? eventKind.defaultColor,
-                confidence: (date != nil && matched != nil) ? .high : (date != nil || matched != nil ? .medium : .low),
-                isSelected: date != nil
-            ))
-        }
-
-        return ExamPlanScanResult(rows: rows)
-    }
-
     // MARK: - Helpers
 
     private static func detectHalbjahrLabel(in text: String) -> String? {
@@ -146,29 +98,5 @@ enum DocumentScanService {
             guard let r = Range($0.range, in: line), let v = Int(line[r]) else { return nil }
             return (0...15).contains(v) ? v : nil
         }
-    }
-
-    private static func parseGermanDate(from line: String, calendar: Calendar) -> Date? {
-        let pattern = #"\b(\d{1,2})\.(\d{1,2})\.(\d{2,4})\b"#
-        guard let regex = try? NSRegularExpression(pattern: pattern),
-              let match = regex.firstMatch(in: line, range: NSRange(line.startIndex..., in: line)),
-              let dayR = Range(match.range(at: 1), in: line),
-              let monthR = Range(match.range(at: 2), in: line),
-              let yearR = Range(match.range(at: 3), in: line),
-              let day = Int(line[dayR]),
-              let month = Int(line[monthR]),
-              var year = Int(line[yearR]) else { return nil }
-        if year < 100 { year += 2000 }
-        return calendar.date(from: DateComponents(year: year, month: month, day: day))
-    }
-
-    private static func parseTime(from line: String) -> (hour: Int, minute: Int)? {
-        let pattern = #"\b(\d{1,2}):(\d{2})\b"#
-        guard let regex = try? NSRegularExpression(pattern: pattern),
-              let match = regex.firstMatch(in: line, range: NSRange(line.startIndex..., in: line)),
-              let hR = Range(match.range(at: 1), in: line),
-              let mR = Range(match.range(at: 2), in: line),
-              let h = Int(line[hR]), let m = Int(line[mR]) else { return nil }
-        return (h, m)
     }
 }

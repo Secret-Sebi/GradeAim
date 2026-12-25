@@ -7,27 +7,27 @@ struct CustomWeekCalendarView: View {
 
     @State private var weekStart: Date = Date()
 
-    private let hours = Array(7...18)
     private let weekdays = Weekday.allCases
 
     var body: some View {
         VStack(spacing: DS.spacingM) {
             weekHeader
-            ScrollView {
-                HStack(alignment: .top, spacing: 0) {
-                    timeColumn
+            ScrollView(.vertical, showsIndicators: true) {
+                HStack(alignment: .top, spacing: 8) {
                     ForEach(weekdays) { day in
                         dayColumn(day)
                     }
                 }
+                .frame(maxWidth: .infinity, alignment: .top)
             }
-            .frame(height: 420)
+            .frame(minHeight: 220, maxHeight: 320)
         }
         .padding(DS.spacingM)
         .background(DS.card)
         .clipShape(RoundedRectangle(cornerRadius: DS.radiusL))
         .overlay(RoundedRectangle(cornerRadius: DS.radiusL).stroke(DS.border))
         .onAppear { alignWeekStart() }
+        .onChange(of: selectedDate) { _, _ in alignWeekStart() }
     }
 
     private var weekHeader: some View {
@@ -57,84 +57,74 @@ struct CustomWeekCalendarView: View {
         return "\(weekStart.formatted(f)) – \(end.formatted(f))"
     }
 
-    private var timeColumn: some View {
-        VStack(spacing: 0) {
-            Color.clear.frame(height: 28)
-            ForEach(hours, id: \.self) { hour in
-                Text(String(format: "%02d:00", hour))
-                    .font(.caption2)
-                    .foregroundStyle(DS.textSecondary)
-                    .frame(width: 44, height: 52, alignment: .topTrailing)
-                    .padding(.trailing, 4)
-            }
-        }
-    }
-
     private func dayColumn(_ weekday: Weekday) -> some View {
         let cal = Calendar.current
         let date = dateForWeekday(weekday)
         let dayEvents = events.filter { cal.isDate($0.date, inSameDayAs: date) }
         let isSelected = cal.isDate(date, inSameDayAs: selectedDate)
+        let isToday = cal.isDateInToday(date)
+        let isSelectedOtherDay = isSelected && !isToday
 
-        return VStack(spacing: 0) {
+        return VStack(alignment: .leading, spacing: 8) {
             Button {
                 withAnimation { selectedDate = date }
             } label: {
                 VStack(spacing: 2) {
                     Text(weekday.shortName)
                         .font(.caption2.weight(.semibold))
-                    Text("\(cal.component(.day, from: date))")
-                        .font(.caption.weight(isSelected ? .bold : .regular))
+                    Text(date.formatted(.dateTime.day().month(.twoDigits)))
+                        .font(.caption.weight(isSelected || isToday ? .bold : .regular))
                 }
-                .foregroundStyle(isSelected ? .white : DS.textSecondary)
+                .foregroundStyle(isToday || isSelectedOtherDay ? .white : DS.textSecondary)
                 .frame(maxWidth: .infinity)
-                .frame(height: 28)
-                .background(isSelected ? DS.accent : Color.clear)
+                .padding(.vertical, 6)
+                .background(dayHeaderBackground(isToday: isToday, isSelectedOtherDay: isSelectedOtherDay))
                 .clipShape(RoundedRectangle(cornerRadius: 6))
             }
             .buttonStyle(.plain)
+            .modifier(OptionalCalendarHintAnchor(
+                enabled: cal.isDate(date, inSameDayAs: HintCalendar.hintDay(in: date))
+            ))
 
-            ZStack(alignment: .top) {
-                VStack(spacing: 0) {
-                    ForEach(hours, id: \.self) { _ in
-                        Rectangle()
-                            .fill(Color.white.opacity(0.04))
-                            .frame(height: 52)
-                            .overlay(Rectangle().frame(height: 1).foregroundStyle(DS.border), alignment: .bottom)
-                    }
-                }
+            VStack(spacing: 6) {
                 ForEach(dayEvents) { event in
-                    weekEventBlock(event)
+                    weekEventBlock(event, date: date)
                 }
             }
-            .frame(maxWidth: .infinity)
+            .frame(maxWidth: .infinity, alignment: .topLeading)
         }
+        .frame(maxWidth: .infinity, alignment: .top)
     }
 
-    private func weekEventBlock(_ event: CalendarEvent) -> some View {
-        let cal = Calendar.current
-        let hour = cal.component(.hour, from: event.date)
-        let minute = cal.component(.minute, from: event.date)
-        let top = CGFloat(hour - 7) * 52 + CGFloat(minute) / 60 * 52
-        let subject = subjects.first { $0.id == event.subjectId }
+    private func dayHeaderBackground(isToday: Bool, isSelectedOtherDay: Bool) -> Color {
+        if isToday { return DS.accent }
+        if isSelectedOtherDay { return DS.accent.opacity(0.38) }
+        return .clear
+    }
 
-        return VStack(alignment: .leading, spacing: 2) {
+    private func weekEventBlock(_ event: CalendarEvent, date: Date) -> some View {
+        let isPast = Calendar.current.startOfDay(for: event.date) < Calendar.current.startOfDay(for: Date())
+        let color = eventColor(for: event)
+        let fadedColor = color.opacity(isPast ? 0.42 : 0.9)
+
+        return Button {
+            withAnimation { selectedDate = date }
+        } label: {
             Text(event.title)
-                .font(.system(size: 9, weight: .semibold))
-                .lineLimit(2)
-            if event.hasSpecificTime {
-                Text(event.date.formatted(date: .omitted, time: .shortened))
-                    .font(.system(size: 8))
-            }
+                .font(.system(size: 10, weight: .semibold))
+                .foregroundStyle(.white.opacity(isPast ? 0.78 : 1))
+                .lineLimit(3)
+                .multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(6)
+                .background(fadedColor)
+                .clipShape(RoundedRectangle(cornerRadius: 6))
         }
-        .foregroundStyle(.white)
-        .padding(4)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .frame(height: 44)
-        .background((Color(hex: event.colorHex) ?? DS.subjectColor(subject)).opacity(0.9))
-        .clipShape(RoundedRectangle(cornerRadius: 6))
-        .padding(.horizontal, 2)
-        .offset(y: max(0, top))
+        .buttonStyle(.plain)
+    }
+
+    private func eventColor(for event: CalendarEvent) -> Color {
+        Color(hex: event.displayColorHex) ?? DS.accent
     }
 
     private func dateForWeekday(_ weekday: Weekday) -> Date {

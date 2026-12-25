@@ -8,24 +8,22 @@ extension View {
 
 private struct WiggleModifier: ViewModifier {
     let isActive: Bool
-    @State private var wiggle = false
 
     func body(content: Content) -> some View {
-        content
-            .rotationEffect(.degrees(isActive ? (wiggle ? 1.0 : -1.0) : 0))
-            .onAppear { startIfNeeded() }
-            .onChange(of: isActive) { _, active in
-                if active { startWiggle() } else { wiggle = false }
+        Group {
+            if isActive {
+                TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: false)) { context in
+                    let angle = sin(context.date.timeIntervalSinceReferenceDate * 35) * 1.0
+                    content.rotationEffect(.degrees(angle))
+                }
+            } else {
+                content
+                    .rotationEffect(.degrees(0))
+                    .transaction { transaction in
+                        transaction.animation = nil
+                    }
             }
-    }
-
-    private func startIfNeeded() {
-        if isActive { startWiggle() }
-    }
-
-    private func startWiggle() {
-        withAnimation(.easeInOut(duration: 0.18).repeatForever(autoreverses: true)) {
-            wiggle.toggle()
         }
+        .animation(nil, value: isActive)
     }
 }

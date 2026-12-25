@@ -2,5 +2,10 @@ node_modules/
 colors.db
 .DS_Store
 build/
+.build/
+.derivedData/
+graphify-out/
 *.xcuserstate
 xcuserdata/
+Config/Secrets.xcconfig
+Config/supabase.local.env

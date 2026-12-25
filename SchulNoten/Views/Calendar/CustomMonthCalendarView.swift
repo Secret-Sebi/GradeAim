@@ -1,45 +1,63 @@
 import SwiftUI
 
+/// Farbpunkt(e) unter Kalendertagen: 1 Farbe = voller Punkt, 2 = 50/50, 3 = 33/33/33 usw.
 struct MultiColorDayMarker: View {
     let colors: [Color]
     let size: CGFloat
+    var faded: Bool = false
 
     var body: some View {
-        ZStack {
+        Group {
             if colors.isEmpty {
-                Circle().fill(Color.clear)
+                Color.clear
             } else if colors.count == 1 {
-                Circle().fill(colors[0])
-            } else {
-                ForEach(Array(colors.enumerated()), id: \.offset) { index, color in
-                    Circle()
-                        .trim(from: CGFloat(index) / CGFloat(colors.count),
-                              to: CGFloat(index + 1) / CGFloat(colors.count))
-                        .stroke(color, style: StrokeStyle(lineWidth: size * 0.35, lineCap: .butt))
-                        .rotationEffect(.degrees(-90))
-                }
                 Circle()
-                    .fill(DS.card)
-                    .frame(width: size * 0.55, height: size * 0.55)
+                    .fill(colors[0])
+            } else {
+                ZStack {
+                    ForEach(Array(displayColors.enumerated()), id: \.offset) { index, color in
+                        let count = CGFloat(displayColors.count)
+                        let start = CGFloat(index) / count
+                        let end = CGFloat(index + 1) / count
+                        Circle()
+                            .trim(from: start, to: end)
+                            .fill(color)
+                            .rotationEffect(.degrees(-90))
+                    }
+                }
             }
         }
+        .opacity(faded ? 0.38 : 1)
         .frame(width: size, height: size)
+    }
+
+    private var displayColors: [Color] {
+        Array(colors.prefix(4))
     }
 }
 
 struct CustomMonthCalendarView: View {
+    @Environment(AppState.self) private var appState
     @Binding var selectedDate: Date
-    let events: [CalendarEvent]
+    let subjects: [Subject]
     var holidays: [SchoolHoliday] = []
     var onSingleTap: (Date) -> Void
     var onDoubleTap: (Date) -> Void
 
+    private var events: [CalendarEvent] { appState.data.events }
+
     @State private var displayedMonth: Date = Date()
-  @State private var lastTapDate: Date?
-  @State private var lastTapTime: Date?
+    @State private var lastTapDate: Date?
+    @State private var lastTapTime: Date?
 
     private let columns = Array(repeating: GridItem(.flexible(), spacing: 4), count: 7)
-    private let weekdays = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"]
+    private var weekdayHeaders: [String] {
+        Weekday.allCases.map { $0.localizedShortName(language: appState.language) }
+            + [
+                LocalizationCatalog.localized("weekday.short.sat", language: appState.language),
+                LocalizationCatalog.localized("weekday.short.sun", language: appState.language)
+            ]
+    }
 
     var body: some View {
         VStack(spacing: DS.spacingM) {
@@ -91,7 +109,7 @@ struct CustomMonthCalendarView: View {
 
     private var weekdayHeader: some View {
         HStack {
-            ForEach(weekdays, id: \.self) { day in
+            ForEach(weekdayHeaders, id: \.self) { day in
                 Text(day)
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(DS.textSecondary)
@@ -105,46 +123,83 @@ struct CustomMonthCalendarView: View {
         let isSelected = cal.isDate(date, inSameDayAs: selectedDate)
         let isToday = cal.isDateInToday(date)
         let isHoliday = HolidayService.isHoliday(date, in: holidays)
+        let isPast = date < cal.startOfDay(for: Date()) && !isToday
         let dayEvents = events.filter { cal.isDate($0.date, inSameDayAs: date) }
-        let colors = Array(Set(dayEvents.map { Color(hex: $0.colorHex) ?? DS.accent })).prefix(4)
+        let markerColors = eventMarkerColors(for: dayEvents)
 
         return Button {
             handleTap(date)
         } label: {
             VStack(spacing: 4) {
                 Text("\(cal.component(.day, from: date))")
-                    .font(.subheadline.weight(isSelected ? .bold : .medium))
-                    .foregroundStyle(isSelected ? .white : DS.textPrimary)
-                MultiColorDayMarker(colors: Array(colors), size: 14)
+                    .font(.subheadline.weight(isSelected || isToday ? .bold : .medium))
+                    .foregroundStyle(dayNumberColor(
+                        isSelected: isSelected,
+                        isToday: isToday,
+                        isPast: isPast
+                    ))
+                MultiColorDayMarker(
+                    colors: markerColors,
+                    size: markerSize(for: dayEvents.count),
+                    faded: isPast
+                )
             }
             .frame(maxWidth: .infinity)
             .frame(height: 48)
             .background {
                 RoundedRectangle(cornerRadius: DS.radiusS)
-                    .fill(backgroundColor(isSelected: isSelected, isToday: isToday, isHoliday: isHoliday))
+                    .fill(backgroundColor(isSelected: isSelected, isToday: isToday, isHoliday: isHoliday, isPast: isPast))
             }
         }
         .buttonStyle(.plain)
+        .modifier(OptionalCalendarHintAnchor(
+            enabled: Calendar.current.isDate(date, inSameDayAs: HintCalendar.hintDay(in: displayedMonth))
+        ))
     }
 
-    private func backgroundColor(isSelected: Bool, isToday: Bool, isHoliday: Bool) -> Color {
-        if isSelected { return DS.accent }
+    private func eventMarkerColors(for events: [CalendarEvent]) -> [Color] {
+        events.prefix(4).compactMap { event in
+            Color(hex: event.displayColorHex)
+        }
+    }
+
+    private func markerSize(for eventCount: Int) -> CGFloat {
+        switch eventCount {
+        case 0: return 10
+        case 1: return 12
+        case 2: return 12
+        case 3: return 11
+        default: return max(8, 12 - CGFloat(eventCount - 1))
+        }
+    }
+
+    private func dayNumberColor(isSelected: Bool, isToday: Bool, isPast: Bool) -> Color {
+        if isToday || isSelected { return .white }
+        if isPast { return DS.textPrimary.opacity(0.38) }
+        return DS.textPrimary
+    }
+
+    private func backgroundColor(isSelected: Bool, isToday: Bool, isHoliday: Bool, isPast: Bool) -> Color {
+        if isToday { return DS.accent }
+        if isSelected { return DS.accent.opacity(0.38) }
         if isHoliday { return Color(hex: "#5AC8FA")?.opacity(0.22) ?? DS.accent.opacity(0.15) }
-        if isToday { return DS.accent.opacity(0.15) }
+        if isPast { return Color.black.opacity(0.18) }
         return .clear
     }
 
     private func handleTap(_ date: Date) {
+        let cal = Calendar.current
+        let normalized = cal.startOfDay(for: date)
         let now = Date()
         if let last = lastTapDate, let lastTime = lastTapTime,
-           last == date, now.timeIntervalSince(lastTime) < 0.35 {
-            onDoubleTap(date)
+           cal.isDate(last, inSameDayAs: normalized), now.timeIntervalSince(lastTime) < 0.35 {
+            onDoubleTap(normalized)
             lastTapDate = nil
             lastTapTime = nil
         } else {
-            withAnimation(.easeOut(duration: 0.2)) { selectedDate = date }
-            onSingleTap(date)
-            lastTapDate = date
+            withAnimation(.easeOut(duration: 0.2)) { selectedDate = normalized }
+            onSingleTap(normalized)
+            lastTapDate = normalized
             lastTapTime = now
         }
     }

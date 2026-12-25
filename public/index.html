@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Color Click</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body class="min-h-screen overflow-hidden">
+    <main
+      id="screen"
+      class="min-h-screen flex flex-col items-center justify-center transition-colors duration-200"
+    >
+      <button
+        id="click-box"
+        type="button"
+        class="w-[min(90vw,420px)] h-[180px] bg-white text-gray-900 rounded-2xl shadow-2xl border-4 border-white text-3xl font-bold leading-tight hover:scale-[1.02] active:scale-[0.98] transition-transform"
+      >
+        CLICK HERE<br />
+        <span class="text-xl font-semibold">for a new color</span>
+      </button>
+
+      <p id="hint" class="mt-10 text-white text-lg font-medium drop-shadow">
+        Start: Blue
+      </p>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>

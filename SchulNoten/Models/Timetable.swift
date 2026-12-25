@@ -24,6 +24,34 @@ enum Weekday: Int, Codable, CaseIterable, Identifiable {
         case .freitag: return "Fr"
         }
     }
+
+    private var localizationKey: String {
+        switch self {
+        case .montag: return "monday"
+        case .dienstag: return "tuesday"
+        case .mittwoch: return "wednesday"
+        case .donnerstag: return "thursday"
+        case .freitag: return "friday"
+        }
+    }
+
+    private var shortLocalizationKey: String {
+        switch self {
+        case .montag: return "mon"
+        case .dienstag: return "tue"
+        case .mittwoch: return "wed"
+        case .donnerstag: return "thu"
+        case .freitag: return "fri"
+        }
+    }
+
+    func localizedName(language: AppLanguage) -> String {
+        LocalizationCatalog.localized("weekday.\(localizationKey)", language: language)
+    }
+
+    func localizedShortName(language: AppLanguage) -> String {
+        LocalizationCatalog.localized("weekday.short.\(shortLocalizationKey)", language: language)
+    }
 }
 
 struct TimeSlot: Identifiable, Codable, Equatable {
@@ -64,26 +92,45 @@ struct TimetableAssignment: Identifiable, Codable, Equatable {
     var slotId: UUID
     var weekday: Weekday
     var subjectId: UUID?
+    var roomNumber: String?
 
-    init(id: UUID = UUID(), slotId: UUID, weekday: Weekday, subjectId: UUID? = nil) {
+    init(
+        id: UUID = UUID(),
+        slotId: UUID,
+        weekday: Weekday,
+        subjectId: UUID? = nil,
+        roomNumber: String? = nil
+    ) {
         self.id = id
         self.slotId = slotId
         self.weekday = weekday
         self.subjectId = subjectId
+        self.roomNumber = roomNumber?.trimmingCharacters(in: .whitespacesAndNewlines).nilIfEmpty
+    }
+}
+
+private extension String {
+    var nilIfEmpty: String? {
+        isEmpty ? nil : self
     }
 }
 
 struct TimetableData: Codable, Equatable {
     var slots: [TimeSlot]
     var assignments: [TimetableAssignment]
+    var defaultRoomBySubjectId: [String: String]
 
     static var empty: TimetableData {
         let slots = TimeSlot.defaultLessonSlots
-        return TimetableData(slots: slots, assignments: [])
+        return TimetableData(slots: slots, assignments: [], defaultRoomBySubjectId: [:])
     }
 
     func subjectId(slotId: UUID, weekday: Weekday) -> UUID? {
-        assignments.first { $0.slotId == slotId && $0.weekday == weekday }?.subjectId
+        assignment(slotId: slotId, weekday: weekday)?.subjectId
+    }
+
+    func assignment(slotId: UUID, weekday: Weekday) -> TimetableAssignment? {
+        assignments.first { $0.slotId == slotId && $0.weekday == weekday }
     }
 }
 

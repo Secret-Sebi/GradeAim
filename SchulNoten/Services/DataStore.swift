@@ -1,10 +1,11 @@
 import Foundation
 
-@MainActor
 final class DataStore {
     static let shared = DataStore()
 
-    private let fileName = "schulnoten_data.json"
+    static let legacyFileName = "schulnoten_data.json"
+
+    private var activeUserId: String?
     private let encoder: JSONEncoder = {
         let e = JSONEncoder()
         e.dateEncodingStrategy = .iso8601
@@ -17,41 +18,104 @@ final class DataStore {
         return d
     }()
 
+    private init() {}
+
+    func configure(userId: String?) {
+        activeUserId = userId?.lowercased()
+    }
+
+    var activeUserFileName: String? {
+        guard let activeUserId else { return nil }
+        return Self.userFileName(for: activeUserId)
+    }
+
+    static func userFileName(for userId: String) -> String {
+        "schulnoten_\(userId.lowercased()).json"
+    }
+
     private var fileURL: URL {
-        let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first!
-        return docs.appendingPathComponent(fileName)
+        documentsDirectory.appendingPathComponent(currentFileName)
+    }
+
+    private var currentFileName: String {
+        if let activeUserId {
+            return Self.userFileName(for: activeUserId)
+        }
+        return Self.legacyFileName
+    }
+
+    private var documentsDirectory: URL {
+        FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first!
+    }
+
+    private var legacyFileURL: URL {
+        documentsDirectory.appendingPathComponent(Self.legacyFileName)
+    }
+
+    func loadLegacySnapshot() -> AppData? {
+        load(from: legacyFileURL)
     }
 
     func load() -> AppData {
-        guard FileManager.default.fileExists(atPath: fileURL.path) else {
-            return .empty
+        load(from: fileURL) ?? .empty
+    }
+
+    private func load(from url: URL) -> AppData? {
+        guard FileManager.default.fileExists(atPath: url.path) else {
+            return nil
         }
         do {
-            let data = try Data(contentsOf: fileURL)
+            let data = try Data(contentsOf: url)
             let decoded = try decoder.decode(AppData.self, from: data)
             if decoded.dataVersion < AppData.currentVersion {
                 var migrated = decoded
-                if migrated.absences.isEmpty && decoded.dataVersion < 4 {
-                    migrated.absences = []
+                AppDataMigration.migrate(&migrated, from: decoded.dataVersion)
+                if !save(migrated, to: url) {
+                    print("DataStore migration save failed – using migrated data in memory")
                 }
-                migrated.dataVersion = AppData.currentVersion
                 return migrated
             }
             return decoded
         } catch {
             print("DataStore load error: \(error)")
-            return .empty
+            let backupURL = url.deletingLastPathComponent()
+                .appendingPathComponent("\(url.deletingPathExtension().lastPathComponent)_backup_\(Int(Date().timeIntervalSince1970)).json")
+            try? FileManager.default.copyItem(at: url, to: backupURL)
+            return nil
         }
     }
 
-    func save(_ data: AppData) {
+    @discardableResult
+    func save(_ data: AppData) -> Bool {
+        save(data, to: fileURL)
+    }
+
+    @discardableResult
+    private func save(_ data: AppData, to url: URL) -> Bool {
         var toSave = data
         toSave.dataVersion = AppData.currentVersion
         do {
             let encoded = try encoder.encode(toSave)
-            try encoded.write(to: fileURL, options: [.atomic])
+            try encoded.write(to: url, options: [.atomic])
+            return true
         } catch {
             print("DataStore save error: \(error)")
+            return false
         }
+    }
+
+    /// Copies legacy local data into the active user's file if needed.
+    @discardableResult
+    func migrateLegacyToActiveUserIfNeeded() -> AppData? {
+        guard activeUserId != nil else { return nil }
+        guard let legacy = loadLegacySnapshot(), FileManager.default.fileExists(atPath: legacyFileURL.path) else {
+            return nil
+        }
+        var current = load()
+        if current.subjects.isEmpty && current.grades.isEmpty {
+            current = legacy
+            save(current)
+        }
+        return current
     }
 }
