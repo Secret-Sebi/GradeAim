@@ -31,7 +31,7 @@
 <main>
   <p class="lang"><a href="privacy-policy.html">Deutsche Version</a> · <a href="support-en.html">Support</a></p>
   <h1>Privacy Policy for GradeAim</h1>
-  <p class="meta"><strong>Last updated:</strong> 1 September 2026 &middot; iOS app GradeAim</p>
+  <p class="meta"><strong>Last updated:</strong> 25 December 2026 &middot; iOS app GradeAim</p>
 
   <h2>1. Controller / Operator</h2>
   <p>
@@ -45,72 +45,77 @@
   <p><strong>Contact for privacy inquiries:</strong> <a href="mailto:jan.khairi@icloud.com">jan.khairi@icloud.com</a></p>
 
   <h2>2. Overview</h2>
-  <p>GradeAim is a free iOS app for managing school grades. No advertising, no in-app purchases, no user account, no registration, no login.</p>
-  <p>No analytics, tracking, advertising, or crash-reporting services. No automatic transmission of user data to the operator.</p>
-  <p>No server, backend, CloudKit, or iCloud sync operated by the developer.</p>
+  <p>GradeAim is a free iOS app for saving school grades, subjects, events, and a timetable. The app has no advertising and no in-app purchases.</p>
+  <p>You can use the app without an account. In that case the data you enter stays on the device.</p>
+  <p>You can optionally sign in in Settings with <strong>Sign in with Apple</strong>. GradeAim then creates an account and also stores your app data with <strong>Supabase</strong>, so the same grades can appear on another device signed in with the same Apple ID.</p>
+  <p>The operator uses no analytics, tracking, advertising, or crash-reporting services.</p>
 
   <h2>3. What data is processed?</h2>
-  <h3>a) Data you enter voluntarily (local, not sent to the operator)</h3>
+  <h3>a) Data you enter voluntarily</h3>
   <ul>
-    <li>Grades and performance data</li>
-    <li>Subjects, courses, weightings</li>
+    <li>School grades, points, and performance data</li>
+    <li>Subjects, courses, and weightings</li>
     <li>School and profile details</li>
-    <li>Calendar events, absences, timetable</li>
-    <li>A-level exam data</li>
+    <li>Calendar events, absences, and timetable</li>
+    <li>Realschule final exams and Abitur exams</li>
     <li>Notification settings</li>
   </ul>
-  <p>May be personal data depending on content. The operator does not receive it.</p>
+  <p>Depending on content, this may be personal data. Without signing in, GradeAim stores this data only on the device. After Sign in with Apple, the same app content is also stored as account data with Supabase.</p>
 
   <h3>b) Data processed on the device</h3>
   <ul>
-    <li>Local file <code>schulnoten_data.json</code></li>
+    <li>Local file <code>schulnoten_data.json</code> when you are not signed in</li>
+    <li>After sign-in, the local file <code>schulnoten_&lt;account-id&gt;.json</code></li>
+    <li>Sign-in data in the iOS Keychain</li>
     <li>Widget data in app group <code>group.com.schulnoten.shared</code> (same device only)</li>
     <li>Optional local notifications</li>
-    <li>Temporary camera processing for QR import</li>
-    <li>Temporary photo processing for report card OCR (Apple Vision, on device)</li>
+    <li>Temporary photo processing for report card import (Apple Vision, on device)</li>
   </ul>
 
-  <h3>c) No collection by the operator</h3>
+  <h3>c) Data from Sign in with Apple</h3>
+  <p>When you tap <strong>Sign in with Apple</strong>, GradeAim receives an Apple user identifier and optionally name and email. GradeAim sends the Apple sign-in token to Supabase. The same Apple ID maps to the same GradeAim account.</p>
+  <p>Supabase then stores the account ID, the email address if provided, a username often taken from the Apple name, and a snapshot of your app data.</p>
+  <p>Sign-in is optional. Without sign-in, this transmission does not happen.</p>
+
+  <h3>d) No advertising or analytics data</h3>
   <p>No Firebase, Google Analytics, Sentry, Crashlytics, tracking, or ad profiles.</p>
 
-  <h2>4. No user account</h2>
-  <p>No registration, login, or password. The app works without an account.</p>
+  <h2>4. Apple account and sync</h2>
+  <p>Sign in with Apple is optional. After sign-in, GradeAim stores the session in the Keychain, uploads existing local grades, and merges them on a second device with the same Apple ID.</p>
+  <p>When merging, subjects and grades with different IDs are kept. If both sides have a subject with the same name but a different ID, GradeAim may remove one of the two copies together with its grades.</p>
+  <p>Two different Apple IDs have separate accounts in the cloud. Grades that remain on this device after sign-out are attached to the next Apple account that signs in on this device.</p>
+  <p>If you sign out, the grades stay on this device. You can delete the cloud account in Settings under “Signed in with Apple” with “Delete account”. Grades on this iPhone stay saved.</p>
 
   <h2>5. Purposes</h2>
   <ul>
-    <li>App features (grades, calendar, timetable, A-level, widget)</li>
+    <li>App features (grades, calendar, timetable, exams, widget)</li>
+    <li>Optional Sign in with Apple</li>
+    <li>Optional storage and sync across devices with the same Apple ID</li>
     <li>Local reminders (optional)</li>
-    <li>Report card import via photo (on-device OCR)</li>
-    <li>Device-to-device transfer at your request</li>
+    <li>Report card import via photo (on-device text recognition)</li>
   </ul>
-  <p><strong>Legal bases (GDPR):</strong> Art. 6(1)(b) and Art. 6(1)(a) GDPR.</p>
+  <p><strong>Legal bases (GDPR):</strong> Art. 6(1)(b) GDPR for use of the app and the account sync you start. Art. 6(1)(a) GDPR for consents for photos and notifications.</p>
 
-  <h2>6. QR code transfer</h2>
-  <p>Under “Sync data” you can transfer data between iPhones. No operator servers.</p>
-  <table>
-    <tr><th>Mode</th><th>Function</th></tr>
-    <tr><td><strong>Inline</strong></td><td>Encrypted data in QR code (<code>GAIM1:</code>), camera scan</td></tr>
-    <tr><td><strong>Peer</strong></td><td>QR + MultipeerConnectivity on local network (Bonjour <code>gradeaimsync</code>)</td></tr>
-  </table>
-  <p>Encryption: AES-256-GCM (CryptoKit). Transfer only when you start it.</p>
+  <h2>6. Storage without an account</h2>
+  <p>Without Sign in with Apple, your app data stays on the device. The operator does not receive this local data. An app update does not delete local data.</p>
 
   <h2>7. iOS permissions</h2>
   <table>
     <tr><th>Permission</th><th>Purpose</th></tr>
-    <tr><td>Camera</td><td>Scan QR code</td></tr>
-    <tr><td>Photos</td><td>Select report card images</td></tr>
-    <tr><td>Local Network</td><td>Peer sync</td></tr>
+    <tr><td>Photos</td><td>Select report card images for import</td></tr>
     <tr><td>Notifications</td><td>Local reminders</td></tr>
+    <tr><td>Sign in with Apple</td><td>Optional sign-in and account sync</td></tr>
   </table>
+  <p>Current signed-in device sync uses the Apple account, not a QR code.</p>
 
   <h2>8. Retention and deletion</h2>
-  <p>Data stays on device until deleted in app (“Reset app”) or uninstall.</p>
+  <p>Local data stays on the device until deleted in the app (“Reset app”) or uninstall. If you are signed in, GradeAim also uploads the cleared state to the cloud account after “Reset app”. The account itself remains. Account data at Supabase stays stored while the account exists. To delete the cloud account, open Settings, tap “Signed in with Apple”, then “Delete account”. You can also write to <a href="mailto:jan.khairi@icloud.com">jan.khairi@icloud.com</a>.</p>
 
   <h2>9. Sharing with third parties</h2>
-  <p>The operator does not share app content. Apple operates the platform under its own privacy policy. No third-party analytics or ad SDKs.</p>
+  <p>Without sign-in, the operator does not share your app content with third parties. With Sign in with Apple, the needed data is sent to Apple for Sign in with Apple and to the service Supabase for the account and stored app data. Other users of the app cannot read another account’s data. The operator can view or delete stored account data when needed for a request. The operator does not sell user data and does not use it for advertising.</p>
 
   <h2>10. Minors</h2>
-  <p>May be used by students including minors. Guardians should supervise use.</p>
+  <p>May be used by students including minors. The app works without an account. Sign in with Apple is optional. Guardians should supervise use.</p>
 
   <h2>11. Your rights (GDPR)</h2>
   <p>Access, rectification, erasure, restriction, objection, portability.</p>

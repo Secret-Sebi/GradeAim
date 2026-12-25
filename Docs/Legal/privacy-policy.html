@@ -31,7 +31,7 @@
 <main>
   <p class="lang"><a href="privacy-policy-en.html">English version</a> · <a href="support.html">Support</a></p>
   <h1>Datenschutzerklärung für GradeAim</h1>
-  <p class="meta"><strong>Stand:</strong> 1. September 2026 &middot; iOS-App GradeAim</p>
+  <p class="meta"><strong>Stand:</strong> 25. Dezember 2026 &middot; iOS-App GradeAim</p>
 
   <h2>1. Verantwortlicher / Betreiber</h2>
   <p>
@@ -45,73 +45,78 @@
   <p><strong>Kontakt für datenschutzrechtliche Anfragen:</strong> <a href="mailto:jan.khairi@icloud.com">jan.khairi@icloud.com</a></p>
 
   <h2>2. Überblick</h2>
-  <p>GradeAim ist eine kostenlose iOS-App zur Verwaltung von Schulnoten. Die App ist derzeit ohne Werbung, ohne In-App-Käufe, ohne Benutzerkonto, ohne Registrierung, ohne Login und ohne Passwort.</p>
-  <p>Der Betreiber setzt keine Analytics-, Tracking-, Werbe- oder Crash-Reporting-Dienste ein. Es findet keine automatische Übermittlung von Nutzerdaten an den Betreiber statt.</p>
-  <p>Der Betreiber betreibt keinen eigenen Server, keine eigene Datenbank, kein Backend, keine Cloud-Datenbank, kein CloudKit und keine iCloud-Synchronisierung.</p>
+  <p>GradeAim ist eine kostenlose iOS-App zum Speichern von Schulnoten, Fächern, Terminen und Stundenplan. Die App hat keine Werbung und keine In-App-Käufe.</p>
+  <p>Die Nutzung ist ohne Konto möglich. Dann bleiben die eingegebenen Daten auf dem Gerät.</p>
+  <p>Optional kannst du dich in den Einstellungen mit <strong>Mit Apple anmelden</strong> anmelden. Dann legt GradeAim ein Konto an und speichert deine App-Daten zusätzlich beim Dienst <strong>Supabase</strong>, damit dieselben Noten auf einem weiteren Gerät mit derselben Apple-ID erscheinen können.</p>
+  <p>Der Betreiber setzt keine Analytics-, Tracking-, Werbe- oder Crash-Reporting-Dienste ein.</p>
 
   <h2>3. Welche Daten werden verarbeitet?</h2>
-  <h3>a) Von dir freiwillig eingegebene Daten (lokal, nicht an den Betreiber übermittelt)</h3>
-  <p>Du entscheidest selbst, welche Informationen du eingibst. Es besteht keine Pflicht, personenbezogene Daten einzugeben.</p>
+  <h3>a) Von dir freiwillig eingegebene Daten</h3>
+  <p>Du entscheidest selbst, welche Informationen du eingibst. Ohne Anmeldung braucht die App keine personenbezogenen Kontodaten.</p>
   <ul>
-    <li>Schulnoten und Leistungsdaten</li>
+    <li>Schulnoten, Punkte und Leistungsdaten</li>
     <li>Fächer, Kurse und Gewichtungen</li>
     <li>Schul- und Profilangaben</li>
-    <li>Kalendertermine, Fehlzeiten, Stundenplan</li>
-    <li>Abi-Prüfungsdaten</li>
+    <li>Kalendertermine, Fehlzeiten und Stundenplan</li>
+    <li>Abschlussprüfungen der Realschule und Abiturprüfungen</li>
     <li>Benachrichtigungseinstellungen</li>
   </ul>
-  <p>Je nach Inhalt können diese Angaben personenbezene sein. Der Betreiber erhält sie nicht.</p>
+  <p>Je nach Inhalt können diese Angaben personenbezogen sein. Ohne Anmeldung speichert GradeAim diese Daten nur lokal. Mit Apple-Anmeldung wird derselbe App-Inhalt zusätzlich als Kontodaten bei Supabase gespeichert.</p>
 
   <h3>b) Technisch auf dem Gerät verarbeitete Daten</h3>
   <ul>
-    <li>Lokale Datei <code>schulnoten_data.json</code></li>
-    <li>Widget-Daten in App-Group <code>group.com.schulnoten.shared</code> (nur dasselbe Gerät)</li>
+    <li>Lokale Datei <code>schulnoten_data.json</code> ohne Anmeldung</li>
+    <li>Nach der Anmeldung die lokale Datei <code>schulnoten_&lt;Konto-ID&gt;.json</code></li>
+    <li>Anmeldedaten im iOS-Schlüsselbund</li>
+    <li>Widget-Daten in der App-Group <code>group.com.schulnoten.shared</code> (nur dasselbe Gerät)</li>
     <li>Optionale lokale Benachrichtigungen</li>
-    <li>Kurzzeitige Kameraverarbeitung beim QR-Import</li>
-    <li>Kurzzeitige Fotoverarbeitung beim Zeugnis-Import (Apple Vision, on-device)</li>
+    <li>Kurzzeitige Fotoverarbeitung beim Zeugnis-Import (Apple Vision, auf dem Gerät)</li>
   </ul>
 
-  <h3>c) Keine Erhebung durch den Betreiber</h3>
+  <h3>c) Daten bei der Apple-Anmeldung</h3>
+  <p>Wenn du <strong>Mit Apple anmelden</strong> tippst, erhält GradeAim von Apple eine Apple-Nutzerkennung und optional Name und E-Mail. GradeAim sendet den Apple-Anmeldetoken an Supabase. Dieselbe Apple-ID ergibt dasselbe GradeAim-Konto.</p>
+  <p>Supabase speichert dann insbesondere die Konto-ID, die E-Mail-Adresse soweit sie geliefert wird, einen Benutzernamen oft aus dem Apple-Namen und eine Momentaufnahme deiner App-Daten.</p>
+  <p>Die Anmeldung ist freiwillig. Ohne Anmeldung findet diese Übermittlung nicht statt.</p>
+
+  <h3>d) Keine Werbe- oder Analysedaten</h3>
   <p>Kein Firebase, Google Analytics, Sentry, Crashlytics, Tracking oder Werbeprofile.</p>
 
-  <h2>4. Kein Benutzerkonto</h2>
-  <p>Keine Registrierung, kein Login, kein Passwort. Die App funktioniert vollständig ohne Benutzerkonto.</p>
+  <h2>4. Apple-Konto und Synchronisierung</h2>
+  <p>Die Apple-Anmeldung ist optional. Nach der Anmeldung speichert GradeAim die Sitzung im Schlüsselbund, lädt vorhandene lokale Noten hoch und mischt sie auf einem zweiten Gerät mit derselben Apple-ID.</p>
+  <p>Beim Mischen bleiben Fächer und Noten mit unterschiedlicher Kennung erhalten. Wenn auf beiden Seiten ein Fach mit demselben Namen, aber unterschiedlicher Kennung liegt, kann GradeAim eine der beiden Kopien samt zugehöriger Noten entfernen.</p>
+  <p>Zwei verschiedene Apple-IDs haben in der Cloud getrennte Konten. Die Noten, die nach dem Abmelden auf diesem Gerät bleiben, werden aber dem nächsten Apple-Konto zugeordnet, mit dem du dich auf diesem Gerät anmeldest.</p>
+  <p>Beim Abmelden bleiben die Noten auf diesem Gerät. Das Cloud-Konto kannst du in den Einstellungen unter „Mit Apple angemeldet“ mit „Konto löschen“ entfernen. Die Noten auf diesem iPhone bleiben dabei erhalten.</p>
 
   <h2>5. Zwecke der Verarbeitung</h2>
   <ul>
-    <li>App-Funktionen (Noten, Kalender, Stundenplan, Abi, Widget)</li>
+    <li>App-Funktionen (Noten, Kalender, Stundenplan, Prüfungen, Widget)</li>
+    <li>Optionale Anmeldung mit Apple</li>
+    <li>Optionale Speicherung und Synchronisierung über mehrere Geräte derselben Apple-ID</li>
     <li>Lokale Terminerinnerungen (optional)</li>
-    <li>Zeugnis-Import per Foto (OCR auf dem Gerät)</li>
-    <li>Geräteübergreifende Übernahme auf deinen Wunsch</li>
+    <li>Zeugnis-Import per Foto (Texterkennung auf dem Gerät)</li>
   </ul>
-  <p><strong>Rechtsgrundlagen (DSGVO):</strong> Art. 6 Abs. 1 lit. b und lit. a DSGVO.</p>
+  <p><strong>Rechtsgrundlagen (DSGVO):</strong> Art. 6 Abs. 1 lit. b DSGVO für die App-Nutzung und die von dir gestartete Konto-Synchronisierung. Art. 6 Abs. 1 lit. a DSGVO für Einwilligungen zu Fotos und Benachrichtigungen.</p>
 
-  <h2>6. Datenübertragung per QR-Code</h2>
-  <p>Unter „Daten synchronisieren“ kannst du Daten von einem iPhone auf ein anderes übertragen. Keine Server des Betreibers.</p>
-  <table>
-    <tr><th>Modus</th><th>Funktion</th></tr>
-    <tr><td><strong>Inline</strong></td><td>Verschlüsselte Daten im QR-Code (<code>GAIM1:</code>), Scan per Kamera</td></tr>
-    <tr><td><strong>Peer</strong></td><td>QR + MultipeerConnectivity im lokalen Netzwerk (Bonjour <code>gradeaimsync</code>)</td></tr>
-  </table>
-  <p>Verschlüsselung: AES-256-GCM (CryptoKit). Übertragung nur auf deinen Wunsch.</p>
+  <h2>6. Speicherung ohne Konto</h2>
+  <p>Ohne Apple-Anmeldung bleiben deine App-Daten auf dem Gerät. Der Betreiber erhält diese lokalen Daten nicht. Ein App-Update löscht die lokalen Daten nicht.</p>
 
   <h2>7. iOS-Berechtigungen</h2>
   <table>
     <tr><th>Berechtigung</th><th>Zweck</th></tr>
-    <tr><td>Kamera</td><td>QR-Code scannen</td></tr>
-    <tr><td>Fotos</td><td>Zeugnisbilder auswählen</td></tr>
-    <tr><td>Lokales Netzwerk</td><td>Peer-Synchronisation</td></tr>
+    <tr><td>Fotos</td><td>Zeugnisbilder für den Import auswählen</td></tr>
     <tr><td>Benachrichtigungen</td><td>Lokale Terminerinnerungen</td></tr>
+    <tr><td>Sign in with Apple</td><td>Optionale Anmeldung und Kontosynchronisierung</td></tr>
   </table>
+  <p>Die aktuelle Geräte-Synchronisierung der angemeldeten Nutzung läuft über das Apple-Konto, nicht über einen QR-Code.</p>
 
   <h2>8. Speicherdauer und Löschung</h2>
-  <p>Daten bleiben auf dem Gerät bis Löschung in der App („App zurücksetzen“) oder Deinstallation.</p>
+  <p>Lokale Daten bleiben auf dem Gerät bis zur Löschung in der App („App zurücksetzen“) oder zur Deinstallation. Wenn du angemeldet bist, lädt GradeAim nach „App zurücksetzen“ den geleerten Stand auch in das Cloud-Konto hoch. Das Konto selbst bleibt bestehen. Kontodaten bei Supabase bleiben gespeichert, solange das Konto besteht. Zum Löschen des Cloud-Kontos öffne in den Einstellungen „Mit Apple angemeldet“ und tippe auf „Konto löschen“. Alternativ: <a href="mailto:jan.khairi@icloud.com">jan.khairi@icloud.com</a>.</p>
 
   <h2>9. Weitergabe an Dritte</h2>
-  <p>Der Betreiber gibt App-Inhalte nicht weiter. Apple als Plattformbetreiber unterliegt eigenen Datenschutzbestimmungen. Keine Drittanbieter-Analytics- oder Werbe-SDKs.</p>
+  <p>Ohne Anmeldung gibt der Betreiber deine App-Inhalte nicht an Dritte weiter. Mit Apple-Anmeldung werden die nötigen Daten an Apple für Sign in with Apple und an den Dienst Supabase für Konto und gespeicherte App-Daten übermittelt. Andere Nutzer der App können die Daten eines fremden Kontos nicht lesen. Der Betreiber kann die gespeicherten Kontodaten einsehen oder löschen, wenn das für eine Anfrage nötig ist. Der Betreiber verkauft keine Nutzerdaten und nutzt sie nicht für Werbung.</p>
 
   <h2>10. Nutzung durch Minderjährige</h2>
-  <p>Die App kann von Schülern genutzt werden. Erziehungsberechtigte sollten die Nutzung begleiten.</p>
+  <p>Die App kann von Schülern genutzt werden und funktioniert ohne Konto. Die Apple-Anmeldung ist optional. Erziehungsberechtigte sollten die Nutzung begleiten.</p>
 
   <h2>11. Deine Rechte (DSGVO)</h2>
   <p>Auskunft, Berichtigung, Löschung, Einschränkung, Widerspruch, Datenübertragbarkeit.</p>
